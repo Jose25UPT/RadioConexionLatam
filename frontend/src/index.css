@@ -10,7 +10,6 @@
 @layer base {
   :root {
     color-scheme: light;
-    --accent: #d946ef;
   }
 
   html {

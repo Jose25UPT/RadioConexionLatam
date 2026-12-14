@@ -22,7 +22,10 @@ export default function VideoLibrary() {
   );
 
   return (
-    <section id="biblioteca" className="bg-ink-50/50 py-16 sm:py-24">
+    <section
+      id="biblioteca"
+      className="bg-gradient-to-b from-ink-100/70 via-ink-50 to-white py-16 sm:py-24"
+    >
       <div className="container-page">
         <SectionHeading
           eyebrow="Biblioteca"

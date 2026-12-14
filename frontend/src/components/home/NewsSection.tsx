@@ -114,7 +114,7 @@ export default function NewsSection() {
   return (
     <section
       id="noticias"
-      className="relative scroll-mt-header overflow-hidden border-t border-stone-100 bg-gradient-to-b from-white via-amber-50/40 to-white py-20 sm:py-24"
+      className="relative scroll-mt-header overflow-hidden border-t border-stone-100 bg-gradient-to-b from-ink-50/60 via-white to-amber-50/60 py-20 sm:py-24"
     >
       <div className="pointer-events-none absolute -left-24 top-20 h-72 w-72 rounded-full bg-fuchsia-200/30 blur-3xl" />
       <div className="pointer-events-none absolute -right-24 bottom-10 h-80 w-80 rounded-full bg-amber-200/25 blur-3xl" />
@@ -208,7 +208,17 @@ export default function NewsSection() {
                     style={{ transform: `translateX(-${slide * cardW}px)` }}
                   >
                     {noticias.map((n) => (
-                      <div key={n.id} className="w-full flex-none px-2.5 sm:w-1/2 lg:w-1/3">
+                      <div
+                        key={n.id}
+                        className={[
+                          'flex-none px-2.5',
+                          noticias.length === 1
+                            ? 'w-full'
+                            : noticias.length === 2
+                              ? 'w-full sm:w-1/2'
+                              : 'w-full sm:w-1/2 lg:w-1/3',
+                        ].join(' ')}
+                      >
                         <article
                           onClick={() => openNoticia(n)}
                           role="link"

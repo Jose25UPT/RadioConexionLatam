@@ -22,7 +22,7 @@ export default function Recommendations() {
   }, [budget]);
 
   return (
-    <section className="bg-amber-50/70 py-16 sm:py-24">
+    <section className="bg-gradient-to-b from-amber-50 via-amber-50/80 to-white py-16 sm:py-24">
       <div className="container-page">
         <SectionHeading
           eyebrow="Guías de compra"

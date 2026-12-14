@@ -58,7 +58,10 @@ function PhoneHeader({
 
 export default function SocialMedia() {
   return (
-    <section id="redes" className="relative scroll-mt-header overflow-hidden bg-white py-20 sm:py-24">
+    <section
+      id="redes"
+      className="relative scroll-mt-header overflow-hidden bg-gradient-to-b from-white via-white to-ink-50/70 py-20 sm:py-24"
+    >
       <div className="pointer-events-none absolute left-1/2 top-0 h-80 w-[700px] -translate-x-1/2 rounded-full bg-fuchsia-200/25 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 right-0 h-72 w-72 rounded-full bg-amber-200/25 blur-3xl" />
 
@@ -127,26 +130,15 @@ export default function SocialMedia() {
                       className="h-16 w-16 rounded-full border-2 border-white object-cover"
                     />
                   </div>
-                  <dl className="grid flex-1 grid-cols-3 text-center">
-                    {[
-                      { k: 'Posts', v: '248' },
-                      { k: 'Seguidores', v: '32.8K' },
-                      { k: 'Seguidos', v: '312' },
-                    ].map((s) => (
-                      <div key={s.k}>
-                        <dt className="text-[9px] uppercase tracking-wide text-stone-400">{s.k}</dt>
-                        <dd className="text-[13px] font-semibold text-stone-900">{s.v}</dd>
-                      </div>
-                    ))}
-                  </dl>
+                  <div>
+                    <p className="text-[13px] font-semibold text-stone-900">Radio Conexión Latam</p>
+                    <p className="mt-0.5 text-[11px] text-stone-400">Cuenta oficial</p>
+                  </div>
                 </div>
 
-                <div className="mt-4">
-                  <p className="text-[12px] font-semibold text-stone-900">Radio Conexión Latam</p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-stone-500">
-                    Cultura pop, música y comunidad. Historias que conectan a toda Latinoamérica. 🎙️
-                  </p>
-                </div>
+                <p className="mt-4 text-[11px] leading-relaxed text-stone-500">
+                  Cultura pop, música y comunidad.
+                </p>
 
                 <a
                   href={IG_URL}

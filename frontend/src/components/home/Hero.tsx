@@ -21,10 +21,10 @@ export default function Hero() {
         alt=""
         aria-hidden="true"
         loading="eager"
-        className="absolute inset-0 h-full w-full object-cover object-center opacity-40"
+        className="absolute inset-0 h-full w-full object-cover object-center opacity-65"
       />
-      <div className="absolute inset-0 bg-gradient-to-br from-ink-950 via-ink-950/85 to-purple-950/30" />
-      <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-transparent to-ink-950/50" />
+      <div className="absolute inset-0 bg-gradient-to-r from-ink-950 via-ink-950/80 to-purple-950/20" />
+      <div className="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-transparent to-ink-950/45" />
       <div className="pointer-events-none absolute -right-24 top-1/4 h-72 w-72 rounded-full bg-fuchsia-500/20 blur-3xl" />
       <div className="grain pointer-events-none absolute inset-0" />
 
@@ -107,8 +107,23 @@ export default function Hero() {
                     </span>
                   </>
                 ) : (
-                  <div className="flex h-full items-center justify-center bg-gradient-to-br from-purple-900 to-fuchsia-900 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/60">
-                    Próximamente
+                  <div className="relative h-full w-full">
+                    <img
+                      src={PHOTOS.analyses}
+                      alt=""
+                      aria-hidden="true"
+                      loading="eager"
+                      className="h-full w-full object-cover opacity-80 transition-transform duration-[900ms] ease-smooth group-hover:scale-[1.04]"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-ink-950/20 to-transparent" />
+                    <div className="absolute inset-x-5 bottom-5">
+                      <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-gold-300">
+                        Radio Conexión Latam
+                      </p>
+                      <p className="mt-1 font-display text-lg font-bold leading-snug text-white">
+                        Anime, radio y cultura pop.
+                      </p>
+                    </div>
                   </div>
                 )}
               </div>

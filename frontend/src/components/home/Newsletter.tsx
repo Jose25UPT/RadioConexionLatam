@@ -61,7 +61,7 @@ export default function Newsletter() {
   };
 
   return (
-    <section className="bg-white pb-16 pt-2 sm:pb-20">
+    <section className="bg-gradient-to-b from-amber-50/60 to-ink-100/60 pb-16 pt-2 sm:pb-20">
       <div className="container-page">
         <div className="relative isolate overflow-hidden rounded-[28px] border border-white/10 bg-ink-950 text-white">
           <img
@@ -69,9 +69,9 @@ export default function Newsletter() {
             alt=""
             aria-hidden="true"
             loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover opacity-20"
+            className="absolute inset-0 h-full w-full object-cover opacity-35"
           />
-          <div className="absolute inset-0 bg-gradient-to-br from-purple-950 via-ink-950/92 to-fuchsia-950/70" />
+          <div className="absolute inset-0 bg-gradient-to-r from-purple-950 via-ink-950/85 to-fuchsia-950/45" />
           <div className="grain pointer-events-none absolute inset-0" />
 
           <div className="relative grid gap-10 p-8 sm:p-12 lg:grid-cols-[1.25fr_0.75fr] lg:items-center">
@@ -89,7 +89,7 @@ export default function Newsletter() {
               {sent ? (
                 <div className="mt-7 inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/10 px-5 py-3 text-sm text-white">
                   <Check className="h-4 w-4 text-gold-300" />
-                  Listo. Te escribimos pronto.
+                  Listo. Tu correo quedó registrado.
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="mt-7 flex flex-col gap-2.5 sm:flex-row">
