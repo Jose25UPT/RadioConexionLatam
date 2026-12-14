@@ -1,4 +1,4 @@
-# ─── Secrets / Config ────────────────────────────────────────────────────────
+# ─── Secretos y configuración ────────────────────────────────────────────────
 .env
 .env.*
 **/.env
@@ -6,11 +6,11 @@
 !.env.example
 !**/.env.example
 
-# ─── Node ─────────────────────────────────────────────────────────────────────
+# ─── Dependencias ────────────────────────────────────────────────────────────
 node_modules/
 **/node_modules/
 
-# ─── Build outputs ────────────────────────────────────────────────────────────
+# ─── Salidas de build ────────────────────────────────────────────────────────
 /dist/
 **/dist/
 frontend/build/
@@ -25,12 +25,11 @@ frontend/build/
 .venv/
 venv/
 
-# ─── Uploads (archivos subidos por usuarios — no van en repo) ─────────────────
-# Ignorar contenido pero preservar la estructura del directorio con .gitkeep
+# ─── Uploads (archivos subidos por usuarios, no van al repo) ─────────────────
 backend/backend_fastapi/app/uploads/images/*
 !backend/backend_fastapi/app/uploads/images/.gitkeep
 
-# ─── Base de datos (scripts de respaldo y backups locales) ────────────────────
+# ─── Base de datos (respaldos locales) ───────────────────────────────────────
 bd/init/*.bak
 backups/
 
@@ -39,20 +38,16 @@ resultados/
 
 # ─── Copias y carpetas temporales ────────────────────────────────────────────
 RadioConexionLatam_tomas/
+radio_miguel1/
 
-# ─── PHP Composer ─────────────────────────────────────────────────────────────
+# ─── PHP / Composer ──────────────────────────────────────────────────────────
 fans-choice/vendor/
 
-# ─── OS / Editor ──────────────────────────────────────────────────────────────
+# ─── Sistema operativo / editor ──────────────────────────────────────────────
 .DS_Store
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 *.swp
 *.swo
-
-# ─── Archivos de Claude Code ──────────────────────────────────────────────────
 CLAUDE.md
-
-# ─── Proyectos de referencia ──────────────────────────────────────────────────
-radio_miguel1/

@@ -1,22 +1,39 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Compass, Home } from 'lucide-react';
 
 export default function NotFound() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-purple-800 to-pink-700 flex items-center justify-center px-4">
-      <div className="text-center text-white max-w-md">
-        <p className="text-8xl font-extrabold text-pink-300 mb-2 drop-shadow-lg">404</p>
-        <h1 className="text-2xl md:text-3xl font-bold mb-3">Página no encontrada</h1>
-        <p className="text-white/70 mb-8 leading-relaxed">
-          La página que buscas no existe o fue movida. No te preocupes, puedes regresar a donde estabas.
+    <div className="relative flex min-h-[70vh] items-center justify-center overflow-hidden px-5 py-20">
+      <div className="pointer-events-none absolute left-1/2 top-1/3 h-96 w-96 -translate-x-1/2 glow-brand opacity-40 blur-3xl" />
+
+      <div className="relative max-w-lg text-center">
+        <p className="font-display text-[104px] font-semibold leading-none tracking-tight text-gradient-brand sm:text-[140px]">
+          404
         </p>
-        <button
-          onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-purple-900 font-semibold shadow-lg hover:bg-pink-100 transition-colors duration-200"
-        >
-          ← Regresar
-        </button>
+        <h1 className="mt-2 font-display text-2xl font-semibold text-white sm:text-3xl">
+          Esta frecuencia no existe
+        </h1>
+        <p className="mx-auto mt-4 max-w-sm text-sm leading-relaxed text-white/45">
+          La página que buscas no está disponible o cambió de dirección. Vuelve al inicio o explora las
+          últimas noticias.
+        </p>
+
+        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <Link to="/" className="btn btn-primary btn-md w-full sm:w-auto">
+            <Home className="h-4 w-4" />
+            Ir al inicio
+          </Link>
+          <Link to="/noticias" className="btn btn-outline btn-md w-full sm:w-auto">
+            <Compass className="h-4 w-4" />
+            Ver noticias
+          </Link>
+          <button type="button" onClick={() => navigate(-1)} className="btn btn-ghost btn-md w-full sm:w-auto">
+            <ArrowLeft className="h-4 w-4" />
+            Regresar
+          </button>
+        </div>
       </div>
     </div>
   );

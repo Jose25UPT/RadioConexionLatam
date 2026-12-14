@@ -1,276 +1,217 @@
-import { useState, useEffect } from 'react';
-import Header from './components/Header';
-import Hero from './components/Hero';
-import Programs from './components/Programs';
-import News from './components/News';
-import FansChoiceBanner from './components/FansChoiceBanner';
-import NewsDetailModern from './components/NewsDetailModern';
+import { useEffect, useState } from 'react';
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+
+import Header from './components/layout/Header';
+import Footer from './components/layout/Footer';
+import AudioPlayer from './components/layout/AudioPlayer';
+import SocialFloating from './components/layout/SocialFloating';
+import ScrollToTop from './components/layout/ScrollToTop';
+
+import Hero from './components/home/Hero';
+import NewsSection from './components/home/NewsSection';
+import FansChoiceBanner from './components/home/FansChoiceBanner';
+import SocialMedia from './components/home/SocialMedia';
+
 import AllNewsModern from './components/AllNewsModern';
-import SocialMedia from './components/SocialMedia';
-import Team from './components/Team';
+import NewsDetailModern from './components/NewsDetailModern';
+import NotFound from './components/NotFound';
 
-import Footer from './components/Footer';
-import AudioPlayer from './components/AudioPlayer';
-import SocialFloating from './components/SocialFloating';
+import TodasLasNotas from './pages/TodasLasNotas';
+import FansChoiceResultados from './pages/FansChoiceResultados';
+import SalonDeLaFama from './pages/SalonDeLaFama';
 
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-// Nota: con moduleResolution "bundler" a veces ayuda incluir la extensión
-import ScrollToTop from './components/ScrollToTop.tsx';
-
-// Importamos componentes del administrador
 import PanelAdministrador from './secure_panel_rva_gestor_2025/PanelAdministrador';
 import EditarNoticia from './secure_panel_rva_gestor_2025/EditarNoticia';
 import AgregarNoticia from './secure_panel_rva_gestor_2025/AgregarNoticia';
 import LoginPanel from './secure_panel_rva_gestor_2025/Login';
 import AdminDashboard from './secure_panel_rva_gestor_2025/AdminDashboard';
-import { PANEL_BASE, PANEL_LOGIN } from './secure_panel_rva_gestor_2025/secureRoute';
-import { RequireAuth } from './secure_panel_rva_gestor_2025/auth';
 import MiPerfil from './secure_panel_rva_gestor_2025/MiPerfil';
 import GestorCategorias from './secure_panel_rva_gestor_2025/GestorCategorias';
 import GestorNotas from './secure_panel_rva_gestor_2025/GestorNotas';
 import GestorTimeline from './secure_panel_rva_gestor_2025/GestorTimeline';
-import TodasLasNotas from './pages/TodasLasNotas';
-import FansChoiceResultados from './pages/FansChoiceResultados';
-import SalonDeLaFama from './pages/SalonDeLaFama';
-import NotFound from './components/NotFound';
+import { PANEL_BASE, PANEL_LOGIN } from './secure_panel_rva_gestor_2025/secureRoute';
+import { RequireAuth, type Role } from './secure_panel_rva_gestor_2025/auth';
 
-const AuthWrapper = ({ children, roles }: { children: React.ReactNode, roles?: any }) => (
-  <RequireAuth roles={roles}>{children}</RequireAuth>
-);
+const PANEL_ROLES: Role[] = ['EDITOR', 'INTERNACIONAL'];
 
-function App() {
+interface ShellProps {
+  children: React.ReactNode;
+  isMenuOpen: boolean;
+  setIsMenuOpen: (open: boolean) => void;
+}
+
+/** Estructura común: cabecera, contenido, pie y reproductor persistente. */
+function Shell({ children, isMenuOpen, setIsMenuOpen }: ShellProps) {
+  return (
+    <div className="flex min-h-screen flex-col bg-ink-950">
+      <Header isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
+      <main className="flex-1">{children}</main>
+      <Footer />
+      <AudioPlayer />
+    </div>
+  );
+}
+
+export default function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  const handlePlayLive = () => {
-    // Función para reproducir en vivo
-  };
-
-  const handleTogglePlayerVisibility = () => {
-    // Función para alternar visibilidad del reproductor
-  };
-
-  // Agrega clase al body para el espacio del reproductor
   useEffect(() => {
-    // Siempre agregar la clase porque el reproductor siempre está visible
     document.body.classList.add('player-visible');
-    return () => {
-      document.body.classList.remove('player-visible');
-    };
+    return () => document.body.classList.remove('player-visible');
   }, []);
 
-  // Enrutamiento con react-router-dom
   return (
     <Router>
-      {/* Forzar scroll al inicio en cada cambio de ruta */}
       <ScrollToTop />
       <Routes>
-  <Route path={PANEL_LOGIN} element={<LoginPanel />} />
-        <Route 
-          path={`${PANEL_BASE}/admin`} 
+        {/* Acceso al panel */}
+        <Route path={PANEL_LOGIN} element={<LoginPanel />} />
+
+        {/* Panel administrativo y editorial */}
+        <Route
+          path={`${PANEL_BASE}/admin`}
           element={
-            <RequireAuth roles={["ADMIN"]}>
-              <div className="min-h-screen bg-white">
-                <Header isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
+            <RequireAuth roles={['ADMIN']}>
+              <Shell isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen}>
                 <AdminDashboard />
-                <Footer />
-                <AudioPlayer onToggleVisibility={handleTogglePlayerVisibility} />
-              </div>
+              </Shell>
             </RequireAuth>
           }
         />
         <Route
           path={PANEL_BASE}
           element={
-            <AuthWrapper roles={["EDITOR", "INTERNACIONAL"]}>
-              <div className="min-h-screen bg-white">
-                <Header isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
+            <RequireAuth roles={PANEL_ROLES}>
+              <Shell isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen}>
                 <PanelAdministrador />
-                <Footer />
-                <AudioPlayer onToggleVisibility={handleTogglePlayerVisibility} />
-              </div>
-            </AuthWrapper>
+              </Shell>
+            </RequireAuth>
           }
         />
         <Route
           path={`${PANEL_BASE}/editar/:id`}
           element={
-            <AuthWrapper roles={["EDITOR", "INTERNACIONAL"]}>
-              <div className="min-h-screen bg-white">
-                <Header isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
+            <RequireAuth roles={PANEL_ROLES}>
+              <Shell isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen}>
                 <EditarNoticia />
-                <Footer />
-                <AudioPlayer onToggleVisibility={handleTogglePlayerVisibility} />
-              </div>
-            </AuthWrapper>
+              </Shell>
+            </RequireAuth>
           }
         />
         <Route
           path={`${PANEL_BASE}/agregar`}
           element={
-            <AuthWrapper roles={["EDITOR", "INTERNACIONAL"]}>
-              <div className="min-h-screen bg-white">
-                <Header isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
+            <RequireAuth roles={PANEL_ROLES}>
+              <Shell isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen}>
                 <AgregarNoticia />
-                <Footer />
-                <AudioPlayer onToggleVisibility={handleTogglePlayerVisibility} />
-              </div>
-            </AuthWrapper>
+              </Shell>
+            </RequireAuth>
           }
         />
-
         <Route
           path={`${PANEL_BASE}/categorias`}
           element={
-            <AuthWrapper roles={["EDITOR", "INTERNACIONAL"]}>
-              <div className="min-h-screen bg-white">
-                <Header isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
+            <RequireAuth roles={PANEL_ROLES}>
+              <Shell isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen}>
                 <GestorCategorias />
-                <Footer />
-                <AudioPlayer onToggleVisibility={handleTogglePlayerVisibility} />
-              </div>
-            </AuthWrapper>
+              </Shell>
+            </RequireAuth>
           }
         />
-
-        {/* Ruta para gestionar perfil del autor/editor */}
         <Route
-          path={`${PANEL_BASE}/mi-perfil`} 
+          path={`${PANEL_BASE}/mi-perfil`}
           element={
-            <AuthWrapper roles={["ADMIN","EDITOR"]}>
-              <div className="min-h-screen bg-white">
-                <Header isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
+            <RequireAuth roles={['ADMIN', 'EDITOR']}>
+              <Shell isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen}>
                 <MiPerfil />
-                <Footer />
-                <AudioPlayer onToggleVisibility={handleTogglePlayerVisibility} />
-              </div>
-            </AuthWrapper>
+              </Shell>
+            </RequireAuth>
           }
         />
-        
-        {/* Ruta pública: todas las notas */}
-        <Route
-          path="/notas"
-          element={
-            <div className="min-h-screen bg-white">
-              <Header isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
-              <TodasLasNotas />
-              <Footer />
-              <AudioPlayer onToggleVisibility={handleTogglePlayerVisibility} />
-            </div>
-          }
-        />
-
-        {/* Panel: gestor de notas */}
         <Route
           path={`${PANEL_BASE}/notas`}
           element={
-            <AuthWrapper roles={["EDITOR", "INTERNACIONAL"]}>
-              <div className="min-h-screen bg-white">
-                <Header isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
+            <RequireAuth roles={PANEL_ROLES}>
+              <Shell isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen}>
                 <GestorNotas />
-                <Footer />
-                <AudioPlayer onToggleVisibility={handleTogglePlayerVisibility} />
-              </div>
-            </AuthWrapper>
+              </Shell>
+            </RequireAuth>
           }
         />
-
-        {/* Panel: gestor de línea de tiempo / salón de la fama */}
         <Route
           path={`${PANEL_BASE}/timeline`}
           element={
-            <AuthWrapper roles={["EDITOR", "INTERNACIONAL"]}>
-              <div className="min-h-screen bg-white">
-                <Header isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
+            <RequireAuth roles={PANEL_ROLES}>
+              <Shell isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen}>
                 <GestorTimeline />
-                <Footer />
-                <AudioPlayer onToggleVisibility={handleTogglePlayerVisibility} />
-              </div>
-            </AuthWrapper>
+              </Shell>
+            </RequireAuth>
           }
         />
 
-        {/* Salón de la Fama (público) */}
-        <Route
-          path="/salon-de-la-fama"
-          element={
-            <div className="min-h-screen bg-white">
-              <Header isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
-              <SalonDeLaFama />
-              <Footer />
-              <AudioPlayer onToggleVisibility={handleTogglePlayerVisibility} />
-            </div>
-          }
-        />
-
-        {/* Resultados Fans Choice */}
-        <Route
-          path="/fans-choice-resultados"
-          element={
-            <div className="min-h-screen bg-white">
-              <Header isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
-              <FansChoiceResultados />
-              <Footer />
-              <AudioPlayer onToggleVisibility={handleTogglePlayerVisibility} />
-            </div>
-          }
-        />
-
-        {/* Ruta para todas las noticias */}
-        <Route
-          path="/noticias" 
-          element={
-            <div className="min-h-screen bg-white">
-              <Header isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
-              <AllNewsModern />
-              <Footer />
-              <AudioPlayer
-                onToggleVisibility={handleTogglePlayerVisibility}
-              />
-            </div>
-          } 
-        />
-
-        {/* Ruta para detalle de noticia con slug */}
-        <Route 
-          path="/noticia/:slug" 
-          element={
-            <div className="min-h-screen bg-white">
-              <Header isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
-              <NewsDetailModern />
-              <Footer />
-              <AudioPlayer
-                onToggleVisibility={handleTogglePlayerVisibility}
-              />
-            </div>
-          } 
-        />
-
+        {/* Público */}
         <Route
           path="/"
           element={
-            <div className="min-h-screen bg-white">
-              <Header isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
-              <Hero onPlayLive={handlePlayLive} />
-              {/* <Programs /> */}
-              {/* <Team /> */}
+            <Shell isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen}>
+              <Hero />
               <FansChoiceBanner />
-              <News />
+              <NewsSection />
               <SocialMedia />
-              <Footer />
-              <AudioPlayer
-                onToggleVisibility={handleTogglePlayerVisibility}
-              />
-            </div>
+            </Shell>
+          }
+        />
+        <Route
+          path="/noticias"
+          element={
+            <Shell isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen}>
+              <AllNewsModern />
+            </Shell>
+          }
+        />
+        <Route
+          path="/noticia/:slug"
+          element={
+            <Shell isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen}>
+              <NewsDetailModern />
+            </Shell>
+          }
+        />
+        <Route
+          path="/notas"
+          element={
+            <Shell isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen}>
+              <TodasLasNotas />
+            </Shell>
+          }
+        />
+        <Route
+          path="/salon-de-la-fama"
+          element={
+            <Shell isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen}>
+              <SalonDeLaFama />
+            </Shell>
+          }
+        />
+        <Route
+          path="/fans-choice-resultados"
+          element={
+            <Shell isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen}>
+              <FansChoiceResultados />
+            </Shell>
           }
         />
 
-        <Route path="*" element={<NotFound />} />
+        <Route
+          path="*"
+          element={
+            <Shell isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen}>
+              <NotFound />
+            </Shell>
+          }
+        />
       </Routes>
-      {/* Floating social buttons (global) */}
       <SocialFloating />
     </Router>
   );
 }
-
-export default App;

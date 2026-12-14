@@ -1,17 +1,32 @@
-import { useParams, useNavigate } from 'react-router-dom';
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import DOMPurify from 'dompurify';
 import {
-  ArrowLeft, User, Eye, Share2,
-  Calendar, TrendingUp,
-  Check, MessageSquare,
-  Star, Globe, ChevronLeft, ChevronRight
+  ArrowLeft,
+  ArrowUpRight,
+  CalendarDays,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Eye,
+  Facebook,
+  Globe,
+  Link2,
+  MessageCircle,
+  Share2,
+  Star,
+  TrendingUp,
+  User,
 } from 'lucide-react';
 
 import type { Noticia as NoticiaTipo } from '../types/Noticia';
-import DOMPurify from 'dompurify';
-import { fetchJson, API_BASE } from '../lib/api';
+import { fetchJson } from '../lib/api';
+import { formatFecha, mediaUrl, slugify } from '../lib/format';
 import { truncateWords } from '../lib/text';
+import Skeleton from './ui/Skeleton';
 
 // Dominios permitidos para iframes embebidos
 const ALLOWED_EMBED_ORIGINS = new Set([
@@ -46,7 +61,7 @@ function resolveOembedToIframe(html: string): string {
       }
       // URL no reconocida: eliminar el bloque para evitar iframes arbitrarios
       return '';
-    }
+    },
   );
 }
 
@@ -60,23 +75,14 @@ DOMPurify.addHook('afterSanitizeAttributes', (node) => {
   }
 });
 
-function generateSlug(titulo: string): string {
-  return titulo
-    .toLowerCase()
-    .replace(/[áäàâã]/g, 'a')
-    .replace(/[éëèê]/g, 'e')
-    .replace(/[íïìî]/g, 'i')
-    .replace(/[óöòôõ]/g, 'o')
-    .replace(/[úüùû]/g, 'u')
-    .replace(/ñ/g, 'n')
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
-
 // ── Carrusel de artículos relacionados ─────────────────────────────────────
-function RelacionadasCarrusel({ noticias, navigate }: { noticias: NoticiaTipo[]; navigate: ReturnType<typeof useNavigate> }) {
+function RelacionadasCarrusel({
+  noticias,
+  navigate,
+}: {
+  noticias: NoticiaTipo[];
+  navigate: ReturnType<typeof useNavigate>;
+}) {
   const [slide, setSlide] = useState(0);
   const [cardW, setCardW] = useState(0);
   const [perView, setPerView] = useState(3);
@@ -100,18 +106,11 @@ function RelacionadasCarrusel({ noticias, navigate }: { noticias: NoticiaTipo[];
   }, [noticias, measure]);
 
   const maxSlide = Math.max(0, noticias.length - perView);
-  const prev = () => setSlide((s: number) => (s <= 0 ? maxSlide : s - 1));
-  const next = () => setSlide((s: number) => (s >= maxSlide ? 0 : s + 1));
-
-  const resolveImg = (n: NoticiaTipo) =>
-    n.imagen?.startsWith('http') ? n.imagen : n.imagen ? `${API_BASE}${n.imagen}` : '/logo.jpg';
+  const prev = () => setSlide((s) => (s <= 0 ? maxSlide : s - 1));
+  const next = () => setSlide((s) => (s >= maxSlide ? 0 : s + 1));
 
   if (noticias.length === 0) {
-    return (
-      <p className="text-center text-stone-400 py-8 text-sm">
-        No hay artículos relacionados disponibles.
-      </p>
-    );
+    return <p className="py-8 text-center text-sm text-white/35">No hay artículos relacionados disponibles.</p>;
   }
 
   return (
@@ -119,46 +118,47 @@ function RelacionadasCarrusel({ noticias, navigate }: { noticias: NoticiaTipo[];
       <div className="overflow-hidden">
         <div
           ref={trackRef}
-          className="flex transition-transform duration-500 ease-in-out"
+          className="flex transition-transform duration-700 ease-smooth"
           style={{ transform: `translateX(-${slide * cardW}px)` }}
         >
           {noticias.map((rel) => (
-            <div
-              key={rel.id}
-              onClick={() => navigate(`/noticia/${rel.slug || generateSlug(rel.titulo)}`)}
-              className="flex-none w-full sm:w-1/2 lg:w-1/3 px-3 cursor-pointer group"
-            >
-              <article className="bg-white rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 border border-stone-100 hover:border-amber-200 transform hover:scale-[1.02] h-full flex flex-col">
-                <div className="relative h-52 overflow-hidden flex-shrink-0">
+            <div key={rel.id} className="w-full flex-none px-2.5 sm:w-1/2 lg:w-1/3">
+              <article
+                onClick={() => navigate(`/noticia/${rel.slug || slugify(rel.titulo)}`)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') navigate(`/noticia/${rel.slug || slugify(rel.titulo)}`);
+                }}
+                role="link"
+                tabIndex={0}
+                className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-white/[0.07] bg-ink-900/60 transition-all duration-500 ease-smooth hover:-translate-y-1 hover:border-white/20 hover:shadow-lift"
+              >
+                <div className="relative h-44 overflow-hidden">
                   <img
-                    src={resolveImg(rel)}
+                    src={mediaUrl(rel.imagen)}
                     alt={rel.titulo}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                  {rel.categoria && (
-                    <span className="absolute top-4 left-4 bg-amber-500 text-white px-3 py-1 rounded-full text-xs font-semibold">
+                  <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/20 to-transparent" />
+                  {rel.categoria ? (
+                    <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-ink-950/70 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-label text-white/85 backdrop-blur">
                       {rel.categoria}
                     </span>
-                  )}
-                  <div className="absolute bottom-4 left-4 right-4">
-                    <h3 className="text-white font-bold text-base font-['Cinzel'] line-clamp-2 group-hover:text-amber-200 transition-colors">
-                      {rel.titulo}
-                    </h3>
-                  </div>
+                  ) : null}
                 </div>
-                <div className="p-5 flex flex-col flex-1">
-                  <p className="text-stone-600 text-sm leading-relaxed font-['Cormorant_Garamond'] line-clamp-2 mb-4 flex-1">
-                    {truncateWords(rel.resumen, 30)}
+                <div className="flex flex-1 flex-col p-5">
+                  <h3 className="line-clamp-2 font-display text-[16px] font-semibold leading-snug text-white transition-colors group-hover:text-brand-200">
+                    {rel.titulo}
+                  </h3>
+                  <p className="mt-2 line-clamp-2 flex-1 text-[12px] leading-relaxed text-white/40">
+                    {truncateWords(rel.resumen, 24)}
                   </p>
-                  <div className="flex items-center justify-between text-xs text-stone-400 pt-3 border-t border-stone-100">
-                    <span className="flex items-center gap-1">
-                      <Calendar className="w-3 h-3" />
-                      {new Date(rel.fecha).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })}
+                  <div className="mt-4 flex items-center gap-3 border-t border-white/[0.06] pt-3 text-[10px] text-white/30">
+                    <span className="inline-flex items-center gap-1">
+                      <CalendarDays className="h-3 w-3" /> {formatFecha(rel.fecha)}
                     </span>
-                    <span className="flex items-center gap-1">
-                      <Eye className="w-3 h-3" />
-                      {(rel.vistas ?? 0).toLocaleString()}
+                    <span className="inline-flex items-center gap-1">
+                      <Eye className="h-3 w-3" /> {(rel.vistas ?? 0).toLocaleString()}
                     </span>
                   </div>
                 </div>
@@ -168,34 +168,40 @@ function RelacionadasCarrusel({ noticias, navigate }: { noticias: NoticiaTipo[];
         </div>
       </div>
 
-      {/* Navegación */}
-      {noticias.length > perView && (
-        <div className="flex items-center justify-center gap-4 mt-8">
+      {noticias.length > perView ? (
+        <div className="mt-8 flex items-center justify-center gap-4">
           <button
+            type="button"
             onClick={prev}
-            className="w-10 h-10 rounded-full bg-stone-100 hover:bg-amber-100 border border-stone-200 hover:border-amber-300 flex items-center justify-center text-stone-600 transition-all"
+            aria-label="Anterior"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-white/50 transition-colors hover:border-white/25 hover:text-white"
           >
-            <ChevronLeft size={18} />
+            <ChevronLeft className="h-4 w-4" />
           </button>
-          <div className="flex gap-2">
+          <div className="flex gap-1.5">
             {Array.from({ length: maxSlide + 1 }, (_, i) => (
               <button
                 key={i}
+                type="button"
                 onClick={() => setSlide(i)}
-                className={`rounded-full transition-all duration-300 ${
-                  i === slide ? 'w-6 h-2 bg-amber-500' : 'w-2 h-2 bg-stone-300 hover:bg-stone-400'
-                }`}
+                aria-label={`Grupo ${i + 1}`}
+                className={[
+                  'rounded-full transition-all duration-300',
+                  i === slide ? 'h-1.5 w-6 bg-brand-400' : 'h-1.5 w-1.5 bg-white/20 hover:bg-white/40',
+                ].join(' ')}
               />
             ))}
           </div>
           <button
+            type="button"
             onClick={next}
-            className="w-10 h-10 rounded-full bg-stone-100 hover:bg-amber-100 border border-stone-200 hover:border-amber-300 flex items-center justify-center text-stone-600 transition-all"
+            aria-label="Siguiente"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-white/50 transition-colors hover:border-white/25 hover:text-white"
           >
-            <ChevronRight size={18} />
+            <ChevronRight className="h-4 w-4" />
           </button>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -208,10 +214,16 @@ export default function NewsDetailModern() {
   const [noticia, setNoticia] = useState<NoticiaTipo | null>(null);
   const [relacionadas, setRelacionadas] = useState<NoticiaTipo[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string>('');
+  const [error, setError] = useState('');
+  const [progress, setProgress] = useState(0);
+  const bodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    try { window.scrollTo({ top: 0, left: 0, behavior: 'auto' }); } catch (_) {}
+    try {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    } catch {
+      /* no-op */
+    }
     let mounted = true;
     (async () => {
       try {
@@ -222,22 +234,34 @@ export default function NewsDetailModern() {
           detalle = await fetchJson<NoticiaTipo>(`/api/noticias/slug/${encodeURIComponent(slug)}`);
         } catch {
           try {
-            const lista = await fetchJson<NoticiaTipo[]>(`/api/noticias/?limite=200`);
-            const match = (lista || []).find(n => (n.slug && n.slug === slug) || generateSlug(n.titulo) === slug);
+            const lista = await fetchJson<NoticiaTipo[]>('/api/noticias/?limite=200');
+            const match = (lista || []).find(
+              (n) => (n.slug && n.slug === slug) || slugify(n.titulo) === slug,
+            );
             if (match) {
               detalle = match;
-              const canonical = match.slug || generateSlug(match.titulo);
+              const canonical = match.slug || slugify(match.titulo);
               if (canonical && canonical !== slug) navigate(`/noticia/${canonical}` as any, { replace: true });
             }
-          } catch {}
+          } catch {
+            /* no-op */
+          }
         }
         if (!mounted) return;
         if (!detalle) throw new Error('Artículo no encontrado');
         setNoticia(detalle);
         const cat = detalle?.categoria;
         if (cat) {
-          const rel = await fetchJson<NoticiaTipo[]>(`/api/noticias/?categoria=${encodeURIComponent(cat)}&limite=10`);
-          if (mounted) setRelacionadas((rel || []).filter(n => n.slug !== detalle!.slug && String(n.id) !== String(detalle!.id)).slice(0, 9));
+          const rel = await fetchJson<NoticiaTipo[]>(
+            `/api/noticias/?categoria=${encodeURIComponent(cat)}&limite=10`,
+          );
+          if (mounted) {
+            setRelacionadas(
+              (rel || [])
+                .filter((n) => n.slug !== detalle!.slug && String(n.id) !== String(detalle!.id))
+                .slice(0, 9),
+            );
+          }
         }
       } catch (e: unknown) {
         const msg = e instanceof Error ? e.message : 'Error cargando noticia';
@@ -246,32 +270,66 @@ export default function NewsDetailModern() {
         if (mounted) setLoading(false);
       }
     })();
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, [slug]);
 
-  // Registrar vista al cargar la noticia
+  // Registrar vista
   useEffect(() => {
     if (!noticia?.id) return;
     fetch(`/api/noticias/${noticia.id}/vista`, { method: 'POST' }).catch(() => {});
   }, [noticia?.id]);
 
-  // Artículos del mismo autor (desplegable)
+  // Progreso de lectura
+  useEffect(() => {
+    const onScroll = () => {
+      const el = bodyRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const total = rect.height - window.innerHeight;
+      const done = Math.min(Math.max(-rect.top, 0), Math.max(total, 1));
+      setProgress(total > 0 ? (done / total) * 100 : 0);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [noticia?.id]);
+
+  // Artículos del mismo autor
   const [articulosAutor, setArticulosAutor] = useState<{ id: number; titulo: string; slug?: string }[]>([]);
   const [mostrarArticulos, setMostrarArticulos] = useState(false);
   const [cargandoArticulos, setCargandoArticulos] = useState(false);
 
   const toggleArticulosAutor = async () => {
-    if (mostrarArticulos) { setMostrarArticulos(false); return; }
-    if (articulosAutor.length > 0) { setMostrarArticulos(true); return; }
+    if (mostrarArticulos) {
+      setMostrarArticulos(false);
+      return;
+    }
+    if (articulosAutor.length > 0) {
+      setMostrarArticulos(true);
+      return;
+    }
     const autorId = noticia?.autor_id;
     if (!autorId) return;
     setCargandoArticulos(true);
     try {
-      const data = await fetchJson<{ id: number; titulo: string; slug?: string }[]>(`/api/noticias/?autor_id=${autorId}&limite=20`);
-      setArticulosAutor((data || []).filter(a => a.slug !== noticia?.slug && String(a.id) !== String(noticia?.id)));
+      const data = await fetchJson<{ id: number; titulo: string; slug?: string }[]>(
+        `/api/noticias/?autor_id=${autorId}&limite=20`,
+      );
+      setArticulosAutor(
+        (data || []).filter((a) => a.slug !== noticia?.slug && String(a.id) !== String(noticia?.id)),
+      );
       setMostrarArticulos(true);
-    } catch {}
-    finally { setCargandoArticulos(false); }
+    } catch {
+      /* no-op */
+    } finally {
+      setCargandoArticulos(false);
+    }
   };
 
   const handleShare = async () => {
@@ -279,7 +337,10 @@ export default function NewsDetailModern() {
     const shareTitle = noticia?.titulo || 'Compartir noticia';
     const text = noticia?.resumen || 'Mira esta noticia';
     try {
-      if (navigator.share) { await navigator.share({ title: shareTitle, text, url: currentUrl }); return; }
+      if (navigator.share) {
+        await navigator.share({ title: shareTitle, text, url: currentUrl });
+        return;
+      }
       await navigator.clipboard.writeText(currentUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
@@ -288,7 +349,9 @@ export default function NewsDetailModern() {
         await navigator.clipboard.writeText(currentUrl);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
-      } catch {}
+      } catch {
+        /* no-op */
+      }
     }
   };
 
@@ -298,77 +361,74 @@ export default function NewsDetailModern() {
     entries.sort((a, b) => redesOrden.indexOf(a[0].toLowerCase()) - redesOrden.indexOf(b[0].toLowerCase()));
     return entries;
   };
-  const normalizeUrl = (url: string) =>
-    /^https?:\/\//i.test(url) ? url : `https://${url}`;
+  const normalizeUrl = (url: string) => (/^https?:\/\//i.test(url) ? url : `https://${url}`);
 
   // SEO / OG
   const siteName = 'Radio Conexión Latam';
   const url = typeof window !== 'undefined' ? window.location.href : '';
-  const img = noticia?.imagen
-    ? (noticia.imagen.startsWith('http') ? noticia.imagen : `${API_BASE}${noticia.imagen}`)
-    : '/logo.jpg';
+  const img = noticia?.imagen ? mediaUrl(noticia.imagen) : '/logo.jpg';
   const title = noticia?.titulo || '';
-  const description = noticia?.resumen || (noticia?.contenido ?? '').replace(/<[^>]+>/g, '').slice(0, 160) || '';
+  const description =
+    noticia?.resumen || (noticia?.contenido ?? '').replace(/<[^>]+>/g, '').slice(0, 160) || '';
   const publishedTime = noticia?.fecha ? new Date(noticia.fecha).toISOString() : new Date().toISOString();
-  const jsonLd = useMemo(() => ({
-    '@context': 'https://schema.org',
-    '@type': 'NewsArticle',
-    headline: title || 'Noticia',
-    image: [img],
-    datePublished: publishedTime,
-    author: noticia?.autor_info?.nombre ? { '@type': 'Person', name: noticia.autor_info.nombre } : undefined,
-    publisher: {
-      '@type': 'Organization',
-      name: siteName,
-      logo: { '@type': 'ImageObject', url: '/logo.jpg' }
-    },
-    description,
-    mainEntityOfPage: url
-  }), [title, img, publishedTime, url, description, noticia?.autor_info?.nombre]);
+  const jsonLd = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@type': 'NewsArticle',
+      headline: title || 'Noticia',
+      image: [img],
+      datePublished: publishedTime,
+      author: noticia?.autor_info?.nombre ? { '@type': 'Person', name: noticia.autor_info.nombre } : undefined,
+      publisher: {
+        '@type': 'Organization',
+        name: siteName,
+        logo: { '@type': 'ImageObject', url: '/logo.jpg' },
+      },
+      description,
+      mainEntityOfPage: url,
+    }),
+    [title, img, publishedTime, url, description, noticia?.autor_info?.nombre],
+  );
 
-  // Foto del autor
-  const autorAvatar = noticia?.autor_info?.avatar
-    ? (noticia.autor_info.avatar.startsWith('http')
-        ? noticia.autor_info.avatar
-        : `${API_BASE}${noticia.autor_info.avatar}`)
-    : '/logo.jpg';
+  const autorAvatar = mediaUrl(noticia?.autor_info?.avatar, '/logo.jpg');
+  const shareUrl = encodeURIComponent(url);
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 flex items-center justify-center">
-        <div className="text-stone-600">Cargando artículo…</div>
+      <div className="container-page py-14">
+        <Skeleton className="h-8 w-40" rounded="rounded-full" />
+        <Skeleton className="mt-6 h-[380px] w-full" rounded="rounded-3xl" />
+        <div className="mx-auto mt-10 max-w-3xl space-y-4">
+          <Skeleton className="h-5 w-4/5" rounded="rounded-full" />
+          <Skeleton className="h-4 w-full" rounded="rounded-full" />
+          <Skeleton className="h-4 w-11/12" rounded="rounded-full" />
+          <Skeleton className="h-4 w-3/5" rounded="rounded-full" />
+        </div>
       </div>
     );
   }
 
   if (error || !noticia) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-32 h-32 mx-auto mb-6 bg-stone-100 rounded-full flex items-center justify-center">
-            <MessageSquare className="w-12 h-12 text-stone-400" />
-          </div>
-          <h2 className="text-3xl font-bold text-stone-800 mb-4">Artículo no encontrado</h2>
-          <p className="text-stone-600 mb-6">{error || 'Lo sentimos, no pudimos encontrar el artículo que buscas.'}</p>
-          <button
-            onClick={() => navigate('/noticias')}
-            className="bg-amber-500 text-white px-6 py-3 rounded-xl hover:bg-amber-600 transition-colors duration-300"
-          >
-            Ver todas las noticias
-          </button>
-        </div>
+      <div className="flex min-h-[60vh] flex-col items-center justify-center px-5 text-center">
+        <p className="font-display text-7xl text-gradient-brand">404</p>
+        <h2 className="mt-3 font-display text-2xl text-white">Artículo no encontrado</h2>
+        <p className="mt-3 max-w-sm text-sm text-white/40">
+          {error || 'Lo sentimos, no pudimos encontrar el artículo que buscas.'}
+        </p>
+        <button type="button" onClick={() => navigate('/noticias')} className="btn btn-primary btn-md mt-7">
+          Ver todas las noticias
+        </button>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-red-50">
+    <div className="relative">
       <Helmet>
         <title>{`${title} | ${siteName}`}</title>
         <meta name="description" content={description} />
         <link rel="canonical" href={url} />
-
-        {/* Open Graph */}
         <meta property="og:type" content="article" />
         <meta property="og:title" content={`${title} | ${siteName}`} />
         <meta property="og:description" content={description} />
@@ -377,287 +437,313 @@ export default function NewsDetailModern() {
         <meta property="og:site_name" content={siteName} />
         <meta property="og:locale" content="es_LA" />
         <meta property="article:published_time" content={publishedTime} />
-        {noticia.categoria && <meta property="article:section" content={noticia.categoria} />}
-
-        {/* Twitter */}
+        {noticia.categoria ? <meta property="article:section" content={noticia.categoria} /> : null}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={`${title} | ${siteName}`} />
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={img} />
-
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       </Helmet>
 
-      {/* Hero */}
-      <section className="relative min-h-screen overflow-visible pt-24 md:pt-28">
-        <div className="absolute inset-0">
-          <img
-            src={noticia.imagen?.startsWith('http') ? noticia.imagen : `${API_BASE}${noticia.imagen}`}
-            alt={noticia.titulo}
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/70 to-black/60" />
-        </div>
-
-        {/* Botón volver — top-left fijo dentro del hero */}
-        <div className="absolute top-6 left-4 sm:left-8 z-30">
-          <button
-            onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-white/90 hover:text-white bg-black/40 backdrop-blur-sm px-4 py-2 rounded-full transition-all duration-300 hover:bg-black/60 border border-white/20"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span className="font-medium text-sm">Volver</span>
-          </button>
-        </div>
-
-        <div className="absolute bottom-0 left-0 right-0 z-10 pb-10">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-wrap gap-3 mb-6">
-              <span className="bg-amber-500 text-white px-4 py-2 rounded-full text-sm font-bold uppercase tracking-wider">
-                {noticia.categoria}
-              </span>
-              {noticia.destacada && (
-                <span className="bg-red-500 text-white px-4 py-2 rounded-full text-sm font-bold flex items-center gap-2">
-                  <Star className="w-4 h-4" /> DESTACADO
-                </span>
-              )}
-              <span className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-4 py-2 rounded-full text-sm font-bold flex items-center gap-2">
-                <TrendingUp className="w-4 h-4" /> TRENDING
-              </span>
-            </div>
-
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-8 font-['Cinzel'] leading-tight drop-shadow-[0_4px_12px_rgba(0,0,0,0.85)]">
-              {noticia.titulo}
-            </h1>
-
-            <p className="text-xl md:text-2xl text-white/90 mb-8 font-['Cormorant_Garamond'] leading-relaxed max-w-4xl">
-              {truncateWords(noticia.resumen, 50)}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-6 text-white/80 mb-8">
-              <div className="flex items-center gap-2">
-                <Calendar className="w-5 h-5" />
-                <span className="font-medium">{new Date(noticia.fecha).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Eye className="w-5 h-5" />
-                <span className="font-medium">{(noticia.vistas ?? 0).toLocaleString()} vistas</span>
-              </div>
-            </div>
-
-            {/* Autor en hero */}
-            <div className="flex items-center gap-4 bg-white/10 backdrop-blur-sm rounded-2xl p-4 sm:p-6 border border-white/20">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden flex-shrink-0 ring-2 ring-amber-400/60">
-                <img src={autorAvatar} alt={noticia.autor_info?.nombre || 'Autor'} className="w-full h-full object-cover" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-white font-bold text-base sm:text-lg truncate">{noticia.autor_info?.nombre || 'Redacción'}</p>
-                {noticia.programa && <p className="text-white/80 text-sm truncate">{noticia.programa}</p>}
-                {noticia.autor_info?.descripcion && (
-                  <p className="text-white/60 text-xs line-clamp-1">{noticia.autor_info.descripcion}</p>
-                )}
-              </div>
-            </div>
-
-            {noticia.autor_info?.redes_sociales && Object.keys(noticia.autor_info.redes_sociales).length > 0 && (
-              <div className="mt-4 flex flex-wrap gap-2">
-                {ordenarRedes(noticia.autor_info.redes_sociales).map(([platform, platformUrl]) => (
-                  <a
-                    key={platform}
-                    href={normalizeUrl(platformUrl)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-3 py-1 rounded-full text-xs font-semibold bg-white/20 hover:bg-white/30 text-white backdrop-blur-sm border border-white/30"
-                  >
-                    {platform}
-                  </a>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-      </section>
-
-      {/* Botón flotante compartir */}
-      <div className="fixed right-4 bottom-6 md:right-8 md:bottom-8 z-50">
-        <button
-          onClick={handleShare}
-          title="Compartir"
-          className="flex items-center justify-center rounded-full p-4 md:p-5 shadow-xl bg-gradient-to-r from-amber-500 to-orange-600 text-white hover:from-amber-600 hover:to-orange-700 transition-transform hover:scale-105"
-        >
-          <Share2 className="w-6 h-6" />
-        </button>
-        {copied && (
-          <div className="mt-2 text-xs bg-black/80 text-white px-3 py-1 rounded-full shadow-lg text-center">
-            <span className="inline-flex items-center gap-1">
-              <Check className="w-3 h-3 text-green-400" /> Enlace copiado
-            </span>
-          </div>
-        )}
+      {/* Progreso de lectura */}
+      <div className="fixed inset-x-0 top-0 z-[60] h-[2px] bg-transparent">
+        <div
+          className="h-full bg-gradient-to-r from-brand-500 via-brand-400 to-gold-300 transition-[width] duration-150"
+          style={{ width: `${progress}%` }}
+        />
       </div>
 
-      {/* Contenido del artículo */}
-      <section className="py-16 bg-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <style>{`
-            .noticia-contenido img { max-width: 100%; height: auto; max-height: 480px; object-fit: contain; border-radius: 0.5rem; margin: 1rem auto; display: block; }
-            .noticia-contenido figure { margin: 1.5rem 0; text-align: center; }
-            .noticia-contenido figure figcaption { font-size: 0.85rem; color: #78716c; margin-top: 0.5rem; }
-            .noticia-contenido .video-embed { max-width: 720px; margin-left: auto; margin-right: auto; }
-          `}</style>
-          <div className="prose prose-lg max-w-none">
+      {/* Hero */}
+      <section className="relative flex min-h-[68vh] items-end overflow-hidden pb-12 pt-32">
+        <div className="absolute inset-0 -z-10">
+          <img
+            src={mediaUrl(noticia.imagen)}
+            alt={noticia.titulo}
+            className="h-full w-full scale-105 object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/85 to-ink-950/45" />
+          <div className="grain absolute inset-0" />
+        </div>
+
+        <div className="container-page relative">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="mb-8 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 text-[12px] font-medium text-white/75 backdrop-blur transition-colors hover:border-white/30 hover:text-white"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Volver
+          </button>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {noticia.categoria ? (
+              <span className="rounded-full border border-brand-400/40 bg-brand-500/15 px-3 py-1.5 text-[10px] font-bold uppercase tracking-label text-brand-200">
+                {noticia.categoria}
+              </span>
+            ) : null}
+            {noticia.destacada ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-gold-300/30 bg-gold-500/15 px-3 py-1.5 text-[10px] font-bold uppercase tracking-label text-gold-200">
+                <Star className="h-3 w-3" /> Destacado
+              </span>
+            ) : null}
+            {(noticia.likes + noticia.comentarios + noticia.compartidos) > 20 ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[10px] font-bold uppercase tracking-label text-white/60 backdrop-blur">
+                <TrendingUp className="h-3 w-3" /> En tendencia
+              </span>
+            ) : null}
+          </div>
+
+          <h1 className="mt-5 max-w-4xl font-display text-[2.1rem] font-semibold leading-[1.08] tracking-tight text-white text-shadow-hero sm:text-5xl lg:text-[3.5rem]">
+            {noticia.titulo}
+          </h1>
+
+          {noticia.resumen ? (
+            <p className="mt-5 max-w-3xl text-[15px] leading-relaxed text-white/60 sm:text-lg">
+              {truncateWords(noticia.resumen, 50)}
+            </p>
+          ) : null}
+
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-[12px] text-white/50">
+            <span className="inline-flex items-center gap-2">
+              <CalendarDays className="h-4 w-4 text-white/35" /> {formatFecha(noticia.fecha)}
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <Eye className="h-4 w-4 text-white/35" /> {(noticia.vistas ?? 0).toLocaleString()} vistas
+            </span>
+            {noticia.tiempo_lectura ? (
+              <span className="inline-flex items-center gap-2">
+                <Clock className="h-4 w-4 text-white/35" /> {noticia.tiempo_lectura} min de lectura
+              </span>
+            ) : null}
+          </div>
+
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
+            <div className="flex items-center gap-3">
+              <div className="rounded-full bg-gradient-to-br from-brand-500 to-gold-500 p-[1.5px]">
+                <img
+                  src={autorAvatar}
+                  alt={noticia.autor_info?.nombre || 'Autor'}
+                  className="h-11 w-11 rounded-full border-2 border-ink-950 object-cover"
+                />
+              </div>
+              <div>
+                <p className="text-[13px] font-semibold text-white">
+                  {noticia.autor_info?.nombre || 'Redacción'}
+                </p>
+                <p className="text-[11px] text-white/40">
+                  {noticia.autor_info?.titulo || noticia.programa || 'Radio Conexión Latam'}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleShare}
+              className="btn btn-outline btn-md"
+            >
+              {copied ? <Check className="h-4 w-4 text-gold-300" /> : <Share2 className="h-4 w-4" />}
+              {copied ? 'Enlace copiado' : 'Compartir'}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Riel de compartir */}
+      <div className="fixed left-5 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-center gap-3 xl:flex">
+        <span className="text-[9px] font-semibold uppercase tracking-label text-white/20 [writing-mode:vertical-rl]">
+          Compartir
+        </span>
+        <a
+          href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Compartir en Facebook"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-white/40 transition-colors hover:border-white/25 hover:text-white"
+        >
+          <Facebook className="h-3.5 w-3.5" />
+        </a>
+        <a
+          href={`https://wa.me/?text=${shareUrl}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Compartir en WhatsApp"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-white/40 transition-colors hover:border-white/25 hover:text-white"
+        >
+          <MessageCircle className="h-3.5 w-3.5" />
+        </a>
+        <button
+          type="button"
+          onClick={handleShare}
+          aria-label="Copiar enlace"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-white/40 transition-colors hover:border-white/25 hover:text-white"
+        >
+          {copied ? <Check className="h-3.5 w-3.5 text-gold-300" /> : <Link2 className="h-3.5 w-3.5" />}
+        </button>
+      </div>
+
+      {/* Cuerpo */}
+      <section className="relative py-16" ref={bodyRef}>
+        <div className="pointer-events-none absolute -left-40 top-40 h-80 w-80 glow-brand opacity-20 blur-3xl" />
+        <div className="container-page relative">
+          <article className="mx-auto max-w-[760px]">
             <div
-              className="noticia-contenido text-stone-700 leading-relaxed font-['Cormorant_Garamond'] text-lg space-y-6"
+              className="prose-noticia"
               dangerouslySetInnerHTML={{
                 __html: DOMPurify.sanitize(resolveOembedToIframe(noticia.contenido || ''), {
                   ADD_TAGS: ['iframe'],
                   ADD_ATTR: ['allowfullscreen', 'allow', 'frameborder', 'scrolling', 'src'],
                   FORCE_BODY: true,
-                })
+                }),
               }}
             />
-          </div>
 
-          {noticia.destacado && (
-            <div className="my-12 bg-gradient-to-r from-amber-50 to-orange-50 border-l-4 border-amber-500 p-8 rounded-r-2xl">
-              <blockquote className="text-xl italic text-stone-700 font-['Cormorant_Garamond'] leading-relaxed">
-                "{noticia.destacado}"
+            {noticia.destacado ? (
+              <blockquote className="my-12 rounded-2xl border-l-2 border-gold-400 bg-gradient-to-r from-gold-500/[0.08] to-transparent p-7">
+                <p className="font-display text-xl italic leading-relaxed text-white/85 sm:text-2xl">
+                  “{noticia.destacado}”
+                </p>
+                <cite className="mt-4 block text-[11px] font-semibold uppercase not-italic tracking-label text-gold-300/80">
+                  — Del artículo
+                </cite>
               </blockquote>
-              <cite className="block mt-4 text-amber-700 font-semibold">— Del artículo</cite>
-            </div>
-          )}
+            ) : null}
+          </article>
         </div>
       </section>
 
-      {/* Sección del autor */}
-      {noticia.autor_info && (
-        <section className="py-16 bg-gradient-to-br from-stone-50 via-amber-50/40 to-orange-50/40">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="bg-white rounded-3xl shadow-xl border border-amber-100/60 overflow-hidden">
-              {/* Banner superior */}
-              <div className="h-20 bg-gradient-to-r from-amber-500 via-orange-500 to-red-500" />
+      {/* Autor */}
+      {noticia.autor_info ? (
+        <section className="border-y border-white/[0.06] bg-white/[0.015] py-16">
+          <div className="container-page">
+            <div className="mx-auto max-w-[760px] overflow-hidden rounded-3xl border border-white/[0.08] bg-ink-900/70">
+              <div className="relative h-20 bg-gradient-to-r from-brand-700 via-brand-500 to-gold-500">
+                <div className="grain absolute inset-0" />
+              </div>
 
-              <div className="px-6 sm:px-8 pb-8">
-                {/* Avatar + nombre */}
-                <div className="flex flex-col sm:flex-row items-center sm:items-end gap-4 -mt-10 mb-6">
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden ring-4 ring-white shadow-lg flex-shrink-0">
-                    <img src={autorAvatar} alt={noticia.autor_info.nombre || 'Autor'} className="w-full h-full object-cover" />
+              <div className="px-6 pb-7 sm:px-8">
+                <div className="-mt-10 mb-5 flex flex-col gap-4 sm:flex-row sm:items-end">
+                  <div className="rounded-2xl bg-ink-900 p-1">
+                    <img
+                      src={autorAvatar}
+                      alt={noticia.autor_info.nombre || 'Autor'}
+                      className="h-20 w-20 rounded-xl object-cover sm:h-24 sm:w-24"
+                    />
                   </div>
-                  <div className="text-center sm:text-left pb-1">
-                    <h3 className="text-2xl font-bold text-stone-800 font-['Cinzel']">
+
+                  <div className="flex-1 pb-1 text-center sm:text-left">
+                    <p className="text-[10px] font-semibold uppercase tracking-label text-white/30">Sobre el autor</p>
+                    <h3 className="mt-1 font-display text-2xl font-semibold text-white">
                       {noticia.autor_info.nombre || 'Redacción'}
                     </h3>
-                    {noticia.autor_info.titulo && (
-                      <p className="text-amber-600 font-medium text-sm">{noticia.autor_info.titulo}</p>
-                    )}
-                    {noticia.programa && (
-                      <p className="text-stone-500 text-xs mt-0.5">Programa: {noticia.programa}</p>
-                    )}
+                    {noticia.autor_info.titulo ? (
+                      <p className="text-[12px] font-medium text-brand-300">{noticia.autor_info.titulo}</p>
+                    ) : null}
+                    {noticia.programa ? (
+                      <p className="mt-0.5 text-[11px] text-white/35">Programa: {noticia.programa}</p>
+                    ) : null}
                   </div>
 
-                  {/* Métrica artículos */}
-                  {(noticia.autor_info.articulos_total ?? 0) > 0 && (
-                    <div className="sm:ml-auto flex-shrink-0 text-center bg-amber-50 rounded-xl px-4 py-2 border border-amber-100">
-                      <p className="text-2xl font-bold text-amber-700 font-['Cinzel']">{noticia.autor_info.articulos_total}</p>
-                      <p className="text-[10px] font-semibold text-amber-600 tracking-widest uppercase">artículos</p>
+                  {(noticia.autor_info.articulos_total ?? 0) > 0 ? (
+                    <div className="shrink-0 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-2 text-center">
+                      <p className="font-display text-2xl font-semibold text-gold-300">
+                        {noticia.autor_info.articulos_total}
+                      </p>
+                      <p className="text-[9px] font-semibold uppercase tracking-label text-white/30">Artículos</p>
                     </div>
-                  )}
+                  ) : null}
                 </div>
 
-                {/* Bio */}
-                {noticia.autor_info.descripcion && (
-                  <p className="text-stone-600 leading-relaxed font-['Cormorant_Garamond'] text-lg mb-6">
-                    {noticia.autor_info.descripcion}
-                  </p>
-                )}
+                {noticia.autor_info.descripcion ? (
+                  <p className="text-sm leading-relaxed text-white/50">{noticia.autor_info.descripcion}</p>
+                ) : null}
 
-                {/* Redes */}
-                {noticia.autor_info.redes_sociales && Object.keys(noticia.autor_info.redes_sociales).length > 0 && (
-                  <div className="mb-6">
-                    <p className="text-xs font-semibold tracking-widest text-stone-400 uppercase mb-3 flex items-center gap-2">
-                      <span className="w-2 h-2 bg-amber-500 rounded-full animate-pulse" />
-                      Presencia digital
+                {noticia.autor_info.redes_sociales &&
+                Object.keys(noticia.autor_info.redes_sociales).length > 0 ? (
+                  <div className="mt-6">
+                    <p className="mb-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-label text-white/25">
+                      <span className="h-1.5 w-1.5 rounded-full bg-brand-500" /> Presencia digital
                     </p>
                     <div className="flex flex-wrap gap-2">
-                      {ordenarRedes(noticia.autor_info.redes_sociales).map(([platform, platformUrl]) => {
-                        const styles: Record<string, string> = {
-                          twitter: 'bg-sky-50 border-sky-200 text-sky-600 hover:bg-sky-100',
-                          facebook: 'bg-blue-50 border-blue-200 text-blue-600 hover:bg-blue-100',
-                          instagram: 'bg-pink-50 border-pink-200 text-pink-600 hover:bg-pink-100',
-                          linkedin: 'bg-cyan-50 border-cyan-200 text-cyan-700 hover:bg-cyan-100',
-                          youtube: 'bg-red-50 border-red-200 text-red-600 hover:bg-red-100',
-                          twitch: 'bg-purple-50 border-purple-200 text-purple-600 hover:bg-purple-100',
-                          web: 'bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100',
-                        };
-                        const icons: Record<string, string> = {
-                          twitter: '𝕏', facebook: 'f', instagram: '◎', linkedin: 'in',
-                          youtube: '▶', twitch: '✦',
-                        };
-                        return (
-                          <a
-                            key={platform}
-                            href={platformUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-medium border transition-all ${styles[platform.toLowerCase()] || 'bg-stone-50 border-stone-200 text-stone-600 hover:bg-stone-100'}`}
-                          >
-                            {platform.toLowerCase() === 'web' ? <Globe className="w-4 h-4" /> : (
-                              <span className="font-bold">{icons[platform.toLowerCase()] || platform[0].toUpperCase()}</span>
-                            )}
-                            <span className="capitalize">{platform}</span>
-                          </a>
-                        );
-                      })}
+                      {ordenarRedes(noticia.autor_info.redes_sociales).map(([platform, platformUrl]) => (
+                        <a
+                          key={platform}
+                          href={normalizeUrl(platformUrl)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[11px] font-medium capitalize text-white/55 transition-colors hover:border-white/25 hover:text-white"
+                        >
+                          {platform.toLowerCase() === 'web' ? (
+                            <Globe className="h-3 w-3" />
+                          ) : (
+                            <span className="text-[10px] font-bold">{platform.charAt(0).toUpperCase()}</span>
+                          )}
+                          {platform}
+                        </a>
+                      ))}
                     </div>
                   </div>
-                )}
+                ) : null}
 
-                {/* Más artículos del autor */}
-                <div>
+                <div className="mt-6">
                   <button
+                    type="button"
                     onClick={toggleArticulosAutor}
-                    className="px-5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 font-semibold hover:bg-amber-100 transition-all text-sm flex items-center gap-2"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-[11px] font-semibold text-white/65 transition-colors hover:border-white/25 hover:text-white"
                   >
-                    <User className="w-4 h-4" />
-                    {cargandoArticulos ? 'Cargando…' : `Más artículos de ${(noticia.autor_info.nombre || 'este autor').split(' ')[0]}`}
-                    <span className="text-xs">{mostrarArticulos ? '▲' : '▼'}</span>
+                    <User className="h-3.5 w-3.5" />
+                    {cargandoArticulos
+                      ? 'Cargando…'
+                      : `Más artículos de ${(noticia.autor_info.nombre || 'este autor').split(' ')[0]}`}
+                    <ChevronDown
+                      className={['h-3.5 w-3.5 transition-transform', mostrarArticulos ? 'rotate-180' : ''].join(' ')}
+                    />
                   </button>
-                  {mostrarArticulos && (
-                    <div className="mt-3 bg-stone-50 border border-stone-100 rounded-xl overflow-hidden">
+
+                  {mostrarArticulos ? (
+                    <div className="mt-3 overflow-hidden rounded-2xl border border-white/[0.07]">
                       {articulosAutor.length === 0 ? (
-                        <p className="text-sm text-stone-500 p-4">No hay más artículos de este autor.</p>
+                        <p className="p-4 text-sm text-white/35">No hay más artículos de este autor.</p>
                       ) : (
-                        <ul className="divide-y divide-stone-100">
-                          {articulosAutor.map(a => (
+                        <ul className="divide-y divide-white/[0.06]">
+                          {articulosAutor.map((a) => (
                             <li key={a.id}>
                               <a
                                 href={`/noticia/${a.slug ?? a.id}`}
-                                className="block px-4 py-3 text-sm text-stone-700 hover:bg-amber-50 hover:text-amber-800 transition-colors line-clamp-2"
+                                className="group flex items-center justify-between gap-3 px-4 py-3 text-[13px] text-white/60 transition-colors hover:bg-white/[0.03] hover:text-white"
                               >
-                                {a.titulo}
+                                <span className="line-clamp-1">{a.titulo}</span>
+                                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-white/20 transition-colors group-hover:text-brand-300" />
                               </a>
                             </li>
                           ))}
                         </ul>
                       )}
                     </div>
-                  )}
+                  ) : null}
                 </div>
               </div>
             </div>
           </div>
         </section>
-      )}
+      ) : null}
 
-      {/* Artículos relacionados — carrusel */}
-      <section className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-stone-800 font-['Cinzel'] mb-4">Artículos Relacionados</h2>
-            <p className="text-stone-600 font-['Cormorant_Garamond'] text-lg">
-              Continúa explorando nuestro archivo de análisis profundos
-            </p>
+      {/* Relacionadas */}
+      <section className="py-20">
+        <div className="container-page">
+          <div className="mb-10 flex items-end justify-between gap-6">
+            <div>
+              <div className="mb-3 flex items-center gap-3">
+                <span className="h-px w-8 bg-gradient-to-r from-brand-400/80 to-transparent" />
+                <span className="eyebrow text-brand-200/80">Sigue leyendo</span>
+              </div>
+              <h2 className="title-display text-3xl sm:text-4xl">Artículos relacionados</h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/noticias')}
+              className="hidden shrink-0 items-center gap-1.5 text-[12px] font-semibold text-white/45 transition-colors hover:text-white sm:inline-flex"
+            >
+              Ver todas <ArrowUpRight className="h-3.5 w-3.5" />
+            </button>
           </div>
           <RelacionadasCarrusel noticias={relacionadas} navigate={navigate} />
         </div>

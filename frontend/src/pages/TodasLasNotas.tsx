@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
-import { MessageSquare, User, ChevronLeft, ChevronRight } from 'lucide-react';
-import DOMPurify from 'dompurify';
-import { fetchJson, API_BASE } from '../lib/api';
 import { useNavigate } from 'react-router-dom';
+import { ArrowLeft, ChevronLeft, ChevronRight, MessageSquareQuote, Quote, User } from 'lucide-react';
+import DOMPurify from 'dompurify';
+import { fetchJson } from '../lib/api';
+import { mediaUrl, timeAgo } from '../lib/format';
+import Skeleton from '../components/ui/Skeleton';
+import EmptyState from '../components/ui/EmptyState';
 
 interface Nota {
   id: number;
@@ -21,21 +24,9 @@ function purifyNota(html: string): string {
     FORCE_BODY: true,
   });
   return clean.replace(/style="([^"]*)"/g, (_, v) => {
-    const m = v.match(/text-align\s*:\s*(left|center|right|justify)/i);
+    const m = String(v).match(/text-align\s*:\s*(left|center|right|justify)/i);
     return m ? `style="text-align:${m[1]}"` : '';
   });
-}
-
-function timeAgo(dateStr: string): string {
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const m = Math.floor(diff / 60000);
-  if (m < 1) return 'ahora mismo';
-  if (m < 60) return `hace ${m} min`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `hace ${h}h`;
-  const d = Math.floor(h / 24);
-  if (d < 30) return `hace ${d}d`;
-  return new Date(dateStr).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
 export default function TodasLasNotas() {
@@ -52,107 +43,132 @@ export default function TodasLasNotas() {
       fetchJson<{ total: number }>('/api/notas/total'),
     ])
       .then(([data, t]) => {
-        setNotas(data);
-        setTotal(t.total);
+        setNotas(Array.isArray(data) ? data : []);
+        setTotal(t?.total ?? 0);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
   }, [page]);
 
-  const totalPages = Math.ceil(total / PER_PAGE);
+  const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-fuchsia-900 pt-8 pb-20">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6">
+    <div className="relative pb-24 pt-10 sm:pt-14">
+      <div className="pointer-events-none absolute -left-32 top-0 h-80 w-80 glow-brand opacity-25 blur-3xl" />
 
-        {/* Header */}
-        <div className="mb-8">
-          <button
-            onClick={() => navigate(-1)}
-            className="flex items-center gap-1.5 text-white/50 hover:text-white text-sm mb-5 transition-colors"
-          >
-            <ChevronLeft size={16} /> Regresar
-          </button>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-500/30 flex items-center justify-center">
-              <MessageSquare size={20} className="text-purple-300" />
+      <div className="container-page relative">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="mb-8 inline-flex items-center gap-1.5 text-[12px] font-medium text-white/40 transition-colors hover:text-white"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Regresar
+        </button>
+
+        <header className="flex flex-col gap-5 border-b border-white/[0.08] pb-8 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div className="mb-3 flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-brand-300">
+                <MessageSquareQuote className="h-4 w-4" />
+              </span>
+              <span className="eyebrow text-brand-200/80">Redacción</span>
             </div>
-            <div>
-              <h1 className="text-2xl font-bold text-white">Notas</h1>
-              <p className="text-white/40 text-sm">{total} notas publicadas</p>
+            <h1 className="title-display text-4xl sm:text-5xl">
+              Notas <span className="text-gradient-brand italic">de la casa</span>
+            </h1>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/45">
+              Apuntes breves, opiniones y novedades de nuestro equipo editorial.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-3 text-center">
+              <p className="font-display text-2xl font-semibold text-white">{total}</p>
+              <p className="text-[10px] font-semibold uppercase tracking-label text-white/30">Notas</p>
             </div>
           </div>
+        </header>
+
+        <div className="mt-10">
+          {loading ? (
+            <div className="columns-1 gap-5 sm:columns-2 lg:columns-3">
+              {Array.from({ length: 6 }, (_, i) => (
+                <div key={i} className="mb-5 break-inside-avoid rounded-3xl border border-white/[0.06] p-5">
+                  <Skeleton className="mb-4 h-8 w-8" rounded="rounded-full" />
+                  <Skeleton className="mb-2 h-3 w-full" rounded="rounded-full" />
+                  <Skeleton className="mb-2 h-3 w-11/12" rounded="rounded-full" />
+                  <Skeleton className="mb-5 h-3 w-3/5" rounded="rounded-full" />
+                  <Skeleton className="h-6 w-28" rounded="rounded-full" />
+                </div>
+              ))}
+            </div>
+          ) : notas.length === 0 ? (
+            <EmptyState
+              icon={<MessageSquareQuote className="h-6 w-6" />}
+              title="Sin notas por ahora"
+              description="Nuestro equipo está preparando las próximas notas. Vuelve pronto."
+            />
+          ) : (
+            <div className="columns-1 gap-5 sm:columns-2 lg:columns-3">
+              {notas.map((n) => (
+                <article
+                  key={n.id}
+                  className="mb-5 break-inside-avoid rounded-3xl border border-white/[0.07] bg-ink-900/60 p-5 transition-all duration-300 hover:border-white/15 hover:bg-ink-900"
+                >
+                  <Quote className="mb-3 h-5 w-5 text-brand-400/50" />
+                  <div
+                    className="text-[14px] leading-relaxed text-white/70"
+                    dangerouslySetInnerHTML={{ __html: purifyNota(n.contenido) }}
+                  />
+                  <div className="mt-5 flex items-center gap-2.5 border-t border-white/[0.06] pt-4">
+                    {n.autor_avatar ? (
+                      <img
+                        src={mediaUrl(n.autor_avatar)}
+                        alt={n.autor_nombre || ''}
+                        className="h-7 w-7 shrink-0 rounded-full object-cover ring-1 ring-white/15"
+                      />
+                    ) : (
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-gold-500">
+                        <User className="h-3 w-3 text-white" />
+                      </span>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[11px] font-semibold text-white/80">
+                        {n.autor_nombre || 'Editor'}
+                      </p>
+                      <p className="text-[10px] text-white/30">{timeAgo(n.created_at)}</p>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Grid */}
-        {loading ? (
-          <div className="text-white/40 text-sm text-center py-20 animate-pulse">
-            Cargando notas…
-          </div>
-        ) : notas.length === 0 ? (
-          <div className="text-white/30 text-sm text-center py-20">
-            No hay notas publicadas aún.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {notas.map(n => (
-              <article
-                key={n.id}
-                className="bg-white/5 border border-white/10 hover:border-purple-400/30 rounded-2xl p-4 transition-all duration-200 hover:bg-white/8 flex flex-col"
-              >
-                {/* Autor */}
-                <div className="flex items-center gap-2 mb-3">
-                  {n.autor_avatar ? (
-                    <img
-                      src={n.autor_avatar.startsWith('http') ? n.autor_avatar : `${API_BASE}${n.autor_avatar}`}
-                      alt={n.autor_nombre || ''}
-                      className="w-7 h-7 rounded-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-7 h-7 rounded-full bg-gradient-to-br from-purple-500 to-fuchsia-500 flex items-center justify-center flex-shrink-0">
-                      <User size={13} className="text-white" />
-                    </div>
-                  )}
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-white/80 truncate">
-                      {n.autor_nombre || 'Editor'}
-                    </p>
-                    <p className="text-[10px] text-white/35">{timeAgo(n.created_at)}</p>
-                  </div>
-                </div>
-
-                {/* Contenido */}
-                <div
-                  className="text-white/75 text-sm leading-relaxed flex-1"
-                  dangerouslySetInnerHTML={{ __html: purifyNota(n.contenido) }}
-                />
-              </article>
-            ))}
-          </div>
-        )}
-
-        {/* Paginación */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-center gap-3 mt-10">
+        {totalPages > 1 && !loading ? (
+          <nav className="mt-12 flex items-center justify-center gap-4">
             <button
-              onClick={() => setPage(p => Math.max(0, p - 1))}
+              type="button"
+              onClick={() => setPage((p) => Math.max(0, p - 1))}
               disabled={page === 0}
-              className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white disabled:opacity-30 transition-colors"
+              className="flex h-10 items-center gap-1.5 rounded-full border border-white/10 px-4 text-[12px] font-medium text-white/60 transition-colors hover:border-white/25 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
             >
-              <ChevronLeft size={16} />
+              <ChevronLeft className="h-4 w-4" /> Anterior
             </button>
-            <span className="text-white/50 text-sm">
-              {page + 1} / {totalPages}
+            <span className="text-[12px] tabular-nums text-white/40">
+              {page + 1} <span className="text-white/20">/</span> {totalPages}
             </span>
             <button
-              onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
+              type="button"
+              onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
               disabled={page >= totalPages - 1}
-              className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white disabled:opacity-30 transition-colors"
+              className="flex h-10 items-center gap-1.5 rounded-full border border-white/10 px-4 text-[12px] font-medium text-white/60 transition-colors hover:border-white/25 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
             >
-              <ChevronRight size={16} />
+              Siguiente <ChevronRight className="h-4 w-4" />
             </button>
-          </div>
-        )}
+          </nav>
+        ) : null}
       </div>
     </div>
   );

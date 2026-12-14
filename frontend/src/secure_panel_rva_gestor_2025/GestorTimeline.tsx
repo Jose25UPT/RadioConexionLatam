@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   ArrowLeft, Plus, Trash2, Pencil, CheckCircle,
   AlertCircle, Loader2, Trophy, Users, Tag, Star, X, Upload

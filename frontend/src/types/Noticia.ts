@@ -39,6 +39,7 @@ export interface Noticia {
   es_internacional?: boolean;
 
   // Datos del autor
+  autor_id?: number;
   autor_info?: AutorInfo;
   
   // Audio relacionado

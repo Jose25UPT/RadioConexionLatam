@@ -40,9 +40,9 @@ const EliminarNoticia: React.FC = () => {
 						<div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-100 mb-6">
 							<AlertTriangle className="h-8 w-8 text-red-600" />
 						</div>
-						<h2 className="text-3xl font-bold mb-4 text-red-600 font-['Cinzel']">¿Eliminar Noticia?</h2>
+						<h2 className="text-3xl font-bold mb-4 text-red-600 font-display">¿Eliminar Noticia?</h2>
 						<div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
-							<p className="text-red-800 font-medium font-['Cormorant_Garamond'] text-lg">⚠️ Esta acción eliminará permanentemente la noticia ID: <strong>{id}</strong></p>
+							<p className="text-red-800 font-medium font-sans text-lg">⚠️ Esta acción eliminará permanentemente la noticia ID: <strong>{id}</strong></p>
 							<p className="text-red-600 mt-2">Esta operación no se puede deshacer.</p>
 						</div>
 						<div className="flex justify-center gap-4">

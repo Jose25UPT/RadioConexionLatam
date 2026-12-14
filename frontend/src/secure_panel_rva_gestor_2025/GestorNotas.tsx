@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Trash2, Plus, Pencil, Check, X, LogOut, FileText } from 'lucide-react';
+import { Trash2, Plus, Pencil, Check, LogOut, FileText } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
 import { PANEL_BASE } from './secureRoute';
 import { fetchJson } from '../lib/api';
