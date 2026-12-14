@@ -28,7 +28,7 @@ export default defineConfig({
       usePolling: true,
       interval: 1000,
     },
-    // Proxy de desarrollo: redirige llamadas al backend FastAPI
+    // Proxy de desarrollo: redirige llamadas al backend Rust
     proxy: {
       '/api': {
         target: process.env.BACKEND_URL || 'http://localhost:8000',

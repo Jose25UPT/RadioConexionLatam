@@ -2,6 +2,33 @@
 import React from 'react';
 import { CKEditor } from '@ckeditor/ckeditor5-react';
 import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+import { API_BASE } from '../lib/api';
+
+class UploadAdapter {
+  loader: any;
+
+  constructor(loader: any) {
+    this.loader = loader;
+  }
+
+  upload() {
+    return this.loader.file.then(async (file: File) => {
+      const form = new FormData();
+      form.append('file', file);
+      const token = localStorage.getItem('auth_token');
+      const res = await fetch(`${API_BASE}/api/uploads/imagen`, {
+        method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        body: form,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.detail || 'Error subiendo imagen');
+      return { default: data.url };
+    });
+  }
+
+  abort() {}
+}
 
 interface ModernEditorProps {
   data: string;
@@ -24,6 +51,12 @@ const ModernEditor: React.FC<ModernEditorProps> = ({
         onChange={(_, editor: any) => {
           const data = editor.getData();
           onChange(data);
+        }}
+        onReady={(editor: any) => {
+          const fileRepository = editor.plugins.get('FileRepository');
+          if (fileRepository) {
+            fileRepository.createUploadAdapter = (loader: any) => new UploadAdapter(loader);
+          }
         }}
         config={{
           placeholder,

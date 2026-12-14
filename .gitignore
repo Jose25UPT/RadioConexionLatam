@@ -14,6 +14,7 @@ node_modules/
 /dist/
 **/dist/
 frontend/build/
+backend/target/
 
 # ─── Python ──────────────────────────────────────────────────────────────────
 **/__pycache__/
@@ -26,8 +27,8 @@ frontend/build/
 venv/
 
 # ─── Uploads (archivos subidos por usuarios, no van al repo) ─────────────────
-backend/backend_fastapi/app/uploads/images/*
-!backend/backend_fastapi/app/uploads/images/.gitkeep
+backend/uploads/images/*
+!backend/uploads/images/.gitkeep
 
 # ─── Base de datos (respaldos locales) ───────────────────────────────────────
 bd/init/*.bak

@@ -10,25 +10,87 @@ gestión de contenidos y aplicación de premios *Fans Choice*.
 | Carpeta | Tecnología | Función | Despliegue |
 |---|---|---|---|
 | `frontend/` | React 18 + Vite 5 + TypeScript + Tailwind 3 | Portal público + panel de administración (SPA) | Vercel (`www.radioconexionlatam.net.pe`) |
-| `backend/backend_fastapi/` | FastAPI + SQLAlchemy + PostgreSQL | API REST: noticias, notas, auth, uploads, timeline, Fans Choice | VPS vía Docker + Caddy (`api.radioconexionlatam.net.pe`) |
-| `fans-choice/` | PHP MVC propio + MySQL | Formulario de votación y resultados de premios | Servicio Docker, publicado bajo `/FANS-CHOICE` |
+| `backend/` | **Rust** (Axum + SQLx + Tokio) | API REST: noticias, notas, auth, uploads, timeline, Fans Choice | Docker + Caddy (`api.radioconexionlatam.net.pe`) |
+| `fans-choice/` | PHP MVC propio + MariaDB | Formulario de votación y resultados de premios | Servicio Docker, publicado bajo `/FANS-CHOICE` |
 | `bd/init/` | SQL | Esquema + datos iniciales de PostgreSQL (se aplica solo al crear el volumen) | `docker-entrypoint-initdb.d` |
-| `caddy/` | Caddy 2.7 | Reverse proxy, TLS automático y cabeceras CORS | Contenedor `radio_caddy` |
-| `scripts/` | Python | Utilidades de importación/generación de noticias | Manual |
+| `caddy/` | Caddy 2.7 | Reverse proxy, TLS automático | Contenedor `radio_caddy` |
+| `scripts/` | Bash | Respaldo/restauración entre servidores | Manual |
 
-El frontend consume la API a través de `fetchJson()` (`src/lib/api.ts`): en producción usa
-`/api/*`, que Vercel reescribe hacia el backend; en local usa el proxy de Vite.
+El backend Rust mantiene la misma API REST y el mismo esquema PostgreSQL que usaba
+FastAPI, por lo que puede levantarse sobre la base de datos existente sin borrar datos.
+Al arrancar aplica solo cambios aditivos e idempotentes: columnas nuevas (`programa`,
+`audio_titulo`, `permite_anonimos`, `articulos_relacionados`) y tablas faltantes
+(`notas`, `timeline_*`).
 
 ```
 Navegador ──► Vercel (SPA + share-meta) ──► api.radioconexionlatam.net.pe (Caddy)
-                                                   ├── /api/*      → FastAPI
-                                                   ├── /uploads/*  → FastAPI
-                                                   └── /fans-choice → PHP
+                                               ├── /api/*      ──► backend (Rust)
+                                               ├── /uploads/*  ──► backend (archivos)
+                                               └── /fans-choice ──► fans-choice (PHP)
 ```
 
 ---
 
-## 2. Puesta en marcha (local)
+## 2. Backend Rust (`backend/`)
+
+```
+backend/
+├── Cargo.toml / Cargo.lock
+├── Dockerfile
+├── .dockerignore
+├── src/
+│   ├── main.rs          arranque, router, CORS, logging
+│   ├── config.rs        variables de entorno
+│   ├── state.rs         AppState (PostgreSQL + MariaDB)
+│   ├── db.rs            conexiones y bootstrap de esquema
+│   ├── auth.rs          JWT, bcrypt, perfiles y permisos
+│   ├── models.rs        filas y respuestas de la API
+│   ├── error.rs         errores JSON { "detail": "..." }
+│   ├── utils.rs         slugs, sanitización HTML, tiempo de lectura
+│   └── routes/
+│       ├── auth.rs
+│       ├── admin.rs
+│       ├── noticias.rs
+│       ├── notas.rs
+│       ├── timeline.rs
+│       ├── uploads.rs
+│       └── fanschoice.rs
+└── uploads/             volumen persistente de imágenes
+    └── images/
+```
+
+### Imágenes y uploads
+
+- Las imágenes subidas se guardan en **`backend/uploads/images/<uuid>.jpg`** en el host
+  (dentro del contenedor: `/app/uploads/images`). En Docker se monta el volumen
+  `./backend/uploads:/app/uploads`, así que **sobreviven a reconstrucciones**.
+- Se redimensionan a un máximo de 1600 px de ancho y se optimizan a JPEG calidad 85.
+- Límites: 5 MB para imágenes de noticias/timeline y 2 MB para avatares.
+- Se sirven en `/api/uploads/images/<archivo>` y `/uploads/images/<archivo>`.
+- Las imágenes históricas guardadas como blob en PostgreSQL siguen disponibles en
+  `/api/uploads/blob/noticia/{id}` y `/api/uploads/blob/usuario/{id}`.
+- En noticias y timeline se puede **subir un archivo o pegar una URL externa**
+  (`https://...`); las rutas internas (`/api/uploads/...`, `/uploads/...`) también se aceptan.
+- El editor CKEditor permite subir imágenes directamente al cuerpo de la noticia.
+
+### API principal
+
+| Prefijo | Contenido |
+|---|---|
+| `/api/auth` | `login`, `register`, `me`, `usuarios`, `me/profile` |
+| `/api/noticias` | CRUD, filtros (`categoria`, `destacada`, `es_internacional`, `autor_id`, `buscar`, `limite`, `offset`), `slug/:slug`, `/:id/vista`, `/:id/like`, categorías, historial, estadísticas |
+| `/api/notas` | Notas de la emisora (`/`, `/total`, `/mis-notas`) |
+| `/api/admin` | Usuarios, roles y métricas |
+| `/api/uploads` | Subida, servicio y borrado de imágenes; blobs históricos |
+| `/api/timeline` | Eventos, participantes y categorías del Salón de la Fama |
+| `/api/fanschoice` | Resultados de la votación desde MariaDB |
+
+Documentación interactiva: no se incluye Swagger/OpenAPI; los endpoints siguen el contrato
+anterior. `GET /health` responde `{"status":"ok"}`.
+
+---
+
+## 3. Puesta en marcha (local)
 
 ```bash
 cp .env.example .env       # rellena credenciales
@@ -38,81 +100,85 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
 | Servicio | URL |
 |---|---|
 | Frontend (Vite con HMR) | http://localhost:5173 |
-| API + Swagger | http://localhost:8000/docs |
+| API Rust | http://localhost:8000 |
 | Fans Choice (PHP) | http://localhost:8080 |
 | PostgreSQL | localhost:5432 |
-| MySQL (solo local) | localhost:3307 |
+| MariaDB | localhost:3307 |
 
-El contenedor del frontend monta `./frontend` como volumen: los cambios se reflejan al instante.
+### Backend Rust sin Docker
+
+```bash
+cd backend
+cargo run            # necesita PostgreSQL/MariaDB y variables de entorno
+cargo test           # pruebas unitarias (slug, sanitización, router)
+cargo build --release
+```
 
 ### Frontend sin Docker
 
 ```bash
 cd frontend
 npm install
-npm run dev        # http://localhost:5173 (proxy /api → localhost:8000)
-npm run build      # genera dist/
-npm run typecheck  # tsc -b --noEmit
+npm run dev        # http://localhost:5173 (proxy /api -> localhost:8000)
+npm run build
+npm run typecheck
 npm run lint
 ```
 
 ---
 
-## 3. Producción
+## 4. Producción
 
-1. **API**: `docker compose up -d db backend fans-choice caddy`. Caddy obtiene el certificado
-   TLS de `api.radioconexionlatam.net.pe` (requiere DNS A apuntando al VPS y puertos 80/443 abiertos).
-2. **Frontend**: `cd frontend && npm ci && npm run build` y publicar `dist/` en Vercel.
-   `vercel.json` reescribe `/api/*` y `/uploads/*` al backend, y sirve metadatos Open Graph
-   dinámicos a los bots que comparten enlaces (`api/share-meta.js`).
-3. **Base de datos**: el SQL de `bd/init/` solo se ejecuta con el volumen vacío. Para cambios de
-   esquema posteriores hay que migrar manualmente (ver *Deuda técnica*).
+El compose de producción levanta todo lo del VPS en una sola red: PostgreSQL (`db`),
+MariaDB (`mariadb`), backend Rust, Fans Choice y Caddy. Las bases de datos y el backend
+no publican puertos al host; solo Caddy expone 80/443. El frontend sigue en Vercel.
 
-Variables de entorno documentadas en [`.env.example`](.env.example).
+1. **DNS**: apuntar `api.radioconexionlatam.net.pe` al VPS (`192.227.150.53`) y abrir 80/443.
+2. **Arranque**: copiar `.env` (y `backend/uploads/` si ya hay imágenes) y ejecutar
+   `docker compose up -d --build`.
+3. **Frontend**: `cd frontend && npm ci && npm run build` y publicar `dist/` en Vercel.
+   `vercel.json` reescribe `/api/*`, `/uploads/*` y `/FANS-CHOICE` al backend.
+4. **Uploads**: las imágenes quedan en `./backend/uploads/images` del host. Para respaldarlas,
+   copiar esa carpeta o incluirla en el backup.
+
+### Migración de bases de datos al servidor nuevo
+
+```bash
+# 1. En el servidor viejo (racknerd-6d5014c), desde la raíz del repo:
+bash scripts/backup_servidor_viejo.sh /root/radio-migration
+
+# 2. Copiar el backup y el .env real al servidor nuevo:
+#    scp -r root@SERVIDOR_VIEJO:/root/radio-migration root@192.227.150.53:/root/
+#    scp root@SERVIDOR_VIEJO:/ruta/al/repo/.env root@192.227.150.53:/opt/radioconexionlatam/.env
+
+# 3. En el servidor nuevo (192.227.150.53), desde la raíz del repo:
+bash scripts/restore_servidor_nuevo.sh /root/radio-migration
+```
+
+El `.env` del servidor nuevo debe tener los mismos usuarios, nombres de base y contraseñas
+que usaban los contenedores viejos (más `FC_DB_ROOT_PASSWORD`). El script reemplaza el
+contenido de ambas bases con los dumps; no ejecutarlo sobre una base con datos que se
+quieran conservar. El backup incluye `uploads.tar.gz` y el script lo extrae en
+`backend/uploads/`.
 
 ---
 
-## 4. Frontend
-
-### Estructura
-
-```
-frontend/src/
-├── components/
-│   ├── layout/   Header, Footer, AudioPlayer, SocialFloating, ScrollToTop
-│   ├── home/     Hero, NewsSection, NotaSidebar, FansChoiceBanner, SocialMedia, DeviceFrame
-│   ├── ui/       Button, Chip, LiveDot, Equalizer, SectionHeading, Skeleton, EmptyState
-│   ├── AllNewsModern.tsx      Listado público de noticias
-│   ├── NewsDetailModern.tsx   Detalle de noticia (SEO, embeds, relacionadas)
-│   ├── ModernEditor.tsx       Editor CKEditor 5
-│   └── NotFound.tsx
-├── pages/        TodasLasNotas, SalonDeLaFama, FansChoiceResultados
-├── secure_panel_rva_gestor_2025/   Login, dashboard y gestores (rutas protegidas)
-├── lib/          api.ts · format.ts · socials.tsx · text.ts
-├── styles/       ckeditor-theme.css
-├── types/        Noticia.ts
-├── App.tsx       Rutas + shell (Header/Footer/AudioPlayer)
-└── index.css     Tokens, utilidades y prosa editorial
-```
+## 5. Frontend
 
 ### Sistema de diseño
 
-- **Paleta**: `ink` (púrpura profundo para cabecera, footer y reproductor, base `#1E0B33`),
-  `brand` (fucsia de marca `#D946EF`), `gold` (ámbar de premios `#FBBF24`). Definidos en
-  `tailwind.config.js`. Las páginas de contenido usan fondos claros (`amber-50` → `white`) con
-  acentos púrpura/fucsia/ámbar.
-- **Tipografías**: **Arial** en toda la interfaz y titulares (`font-sans` y `font-display` apuntan al
-  stack `Arial, Helvetica Neue, Helvetica, sans-serif`), sin webfonts externas.
-- **Utilidades** (`index.css`): `container-page`, `surface`, `btn btn-primary|gold|outline|ghost`,
-  `chip`, `field`, `card-hover`, `eyebrow`, `title-display`, `prose-noticia`, `grain`, `glow-brand`.
-- **Reglas**: usar las utilidades y tokens en lugar de colores ad-hoc; los textos sobre fondo
-  oscuro van en `text-white/xx`; no introducir nuevas familias tipográficas.
+- **Paleta**: `ink` (púrpura profundo `#1E0B33`), `brand` (fucsia `#D946EF`), `gold`
+  (ámbar `#FBBF24`). Definidos en `tailwind.config.js`.
+- **Tipografía**: **Arial** en toda la interfaz y titulares (`font-sans` y `font-display`),
+  sin webfonts externas.
+- **Utilidades** (`index.css`): `container-page`, `btn`, `chip`, `field`, `field-light`,
+  `prose-noticia`, `grain`, etc.
 
 ### Rutas
 
 | Ruta | Acceso |
 |---|---|
-| `/` | Público — inicio (hero, destacadas, notas, banner Fans Choice, redes) |
+| `/` | Público — inicio (hero, biblioteca, análisis, guías, noticias, boletín, redes) |
 | `/noticias`, `/noticia/:slug` | Público |
 | `/notas` | Público — notas de la emisora |
 | `/fans-choice-resultados`, `/salon-de-la-fama` | Público |
@@ -122,40 +188,19 @@ frontend/src/
 
 ### Audio en vivo
 
-`AudioPlayer` usa una instancia global de `HTMLAudioElement` con el stream de AsuraHosting. El
-resto de la interfaz inicia la reproducción emitiendo el evento `rc:play` (`lib/socials.tsx`).
+`AudioPlayer` usa una instancia global de `HTMLAudioElement` con el stream de AsuraHosting.
+El resto de la interfaz inicia la reproducción emitiendo el evento `rc:play`.
 
 ---
 
-## 5. API (endpoints principales)
-
-| Prefijo | Contenido |
-|---|---|
-| `/api/auth` | `login`, `register`, `me` |
-| `/api/noticias` | CRUD de noticias, filtros (`categoria`, `destacada`, `es_internacional`, `limite`), `slug/:slug`, `/:id/vista`, categorías |
-| `/api/notas` | Notas de la emisora (`/`, `/total`, `/mis-notas`) |
-| `/api/admin`, `/api/roles` | Usuarios y roles |
-| `/api/uploads` | Subida y servicio de imágenes |
-| `/api/timeline` | Eventos y categorías del Salón de la Fama |
-| `/api/fanschoice` | Resultados de la votación |
-
-Documentación interactiva en `/docs` (Swagger) cuando el backend está levantado.
-
----
-
-## 6. Convenciones
+## 6. Convenciones y deuda técnica
 
 - Español para dominio y textos de interfaz; inglés para nombres técnicos.
-- Componentes en PascalCase, utilidades en camelCase, rutas de API en plural.
-- No commitear `.env`, `node_modules`, `dist` ni uploads (ver `.gitignore`).
-- Antes de subir cambios en el frontend: `npm run typecheck && npm run build`.
-
-## 7. Deuda técnica conocida
-
-- Sin tests automatizados (backend ni frontend).
-- Sin migraciones versionadas: el esquema vive en `bd/init/init_complete.sql`.
-- `bd/init/init_complete.sql` es un volcado único de ~300 KB, difícil de revisar.
-- `fans-choice/` incluye ~27 MB de imágenes y PDFs en el repositorio.
+- No commitear `.env`, `node_modules`, `dist`, `backend/target` ni `backend/uploads/images/*`.
+- Antes de subir cambios: `cd backend && cargo test` y
+  `cd frontend && npm run typecheck && npm run build`.
+- `bd/init/init_complete.sql` es un volcado único grande; los cambios posteriores se aplican
+  de forma aditiva en `backend/src/db.rs` (no hay migraciones versionadas).
+- Sin tests de integración con bases de datos reales (solo pruebas unitarias del backend).
 - El chunk `editor` (CKEditor) pesa ~1,1 MB; conviene cargarlo solo en rutas de edición.
-- Los puertos de PostgreSQL (5432) y FastAPI (8000) se publican al host en producción.
-- `CORS_ALLOW_ORIGINS` en `docker-compose.yml` solo incluye el dominio sin `www`.
+- `fans-choice/` incluye ~27 MB de imágenes y PDFs en el repositorio.

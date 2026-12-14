@@ -25,8 +25,36 @@ const MiPerfil: React.FC = () => {
   const [perfil, setPerfil] = useState<Perfil>({ redes_sociales: {} });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [subiendoAvatar, setSubiendoAvatar] = useState(false);
   const [error, setError] = useState<string>('');
   const [okMsg, setOkMsg] = useState<string>('');
+
+  const previewAvatar = (url?: string) => {
+    if (!url) return '/logo.jpg';
+    return /^(https?:)?\/\//i.test(url) || url.startsWith('data:') ? url : `${API_BASE}${url}`;
+  };
+
+  const subirAvatar = async (file: File) => {
+    setError('');
+    setSubiendoAvatar(true);
+    try {
+      const form = new FormData();
+      form.append('file', file);
+      const token = localStorage.getItem('auth_token');
+      const res = await fetch(`${API_BASE}/api/uploads/imagen`, {
+        method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        body: form,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.detail || 'No se pudo subir la imagen');
+      setPerfil(prev => ({ ...prev, avatar: data.url }));
+    } catch (e: any) {
+      setError(e?.message || 'Error subiendo imagen');
+    } finally {
+      setSubiendoAvatar(false);
+    }
+  };
 
   useEffect(() => {
     (async () => {
@@ -91,6 +119,39 @@ const MiPerfil: React.FC = () => {
         {error && <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-sm mb-3">{error}</div>}
         {okMsg && <div className="p-3 bg-green-50 border border-green-200 text-green-700 text-sm mb-3">{okMsg}</div>}
         <form onSubmit={save} className="space-y-5 bg-white rounded-xl border p-5">
+          <div>
+            <label className="block text-sm text-stone-700 mb-2">Foto de perfil</label>
+            <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
+              <img
+                src={previewAvatar(perfil.avatar)}
+                alt="Vista previa del avatar"
+                onError={(e) => { (e.currentTarget as HTMLImageElement).src = '/logo.jpg'; }}
+                className="h-16 w-16 rounded-full object-cover border border-stone-200 bg-stone-100 flex-shrink-0"
+              />
+              <div className="flex-1 space-y-2">
+                <input
+                  value={perfil.avatar || ''}
+                  onChange={e => setPerfil(prev => ({ ...prev, avatar: e.target.value }))}
+                  placeholder="https://ejemplo.com/foto.jpg o /api/uploads/..."
+                  className="w-full p-3 border rounded-lg"
+                />
+                <div className="flex flex-wrap items-center gap-3 text-xs text-stone-500">
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    disabled={subiendoAvatar}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) subirAvatar(file);
+                      e.target.value = '';
+                    }}
+                    className="text-xs file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-amber-50 file:text-amber-700 file:font-medium hover:file:bg-amber-100"
+                  />
+                  <span>{subiendoAvatar ? 'Subiendo y optimizando…' : 'Sube un archivo (máx. 2 MB) o pega una URL'}</span>
+                </div>
+              </div>
+            </div>
+          </div>
           <div>
             <label className="block text-sm text-stone-700">Nombre completo</label>
             <input value={perfil.nombre_completo || ''} onChange={e=>setPerfil(prev=>({ ...prev, nombre_completo: e.target.value }))}

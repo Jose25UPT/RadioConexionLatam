@@ -1,4 +1,5 @@
 services:
+  # PostgreSQL: backend Rust
   db:
     image: postgres:16
     container_name: radio_postgres
@@ -7,8 +8,6 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:-radio_pass}
       POSTGRES_USER: ${DB_USER:-radio_user}
       POSTGRES_DB: ${DB_NAME:-radio}
-    ports:
-      - "5432:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
       - ./bd/init:/docker-entrypoint-initdb.d
@@ -21,9 +20,30 @@ services:
     networks:
       - radio_net
 
+  # MariaDB: app PHP Fans Choice y consulta de resultados desde el backend Rust
+  mariadb:
+    image: mariadb:10.5.26
+    container_name: radio_mariadb
+    restart: always
+    environment:
+      MARIADB_ROOT_PASSWORD: ${FC_DB_ROOT_PASSWORD:-radio_pass}
+      MARIADB_DATABASE: ${FC_DB_NAME:-fanschoice}
+      MARIADB_USER: ${FC_DB_USER:-radiolatam}
+      MARIADB_PASSWORD: ${FC_DB_PASSWORD:-radio_pass}
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -uroot -p\"$$MARIADB_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - radio_net
+
   backend:
     build:
-      context: ./backend/backend_fastapi
+      context: ./backend
       dockerfile: Dockerfile
     container_name: radio_backend
     restart: always
@@ -36,14 +56,20 @@ services:
       DB_NAME: ${DB_NAME:-radio}
       SECRET_KEY: ${SECRET_KEY:-supersecretkey}
       AUTO_CREATE_DEFAULT_ADMIN: "0"
-      CORS_ALLOW_ORIGINS: https://radioconexionlatam.net.pe
+      CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-https://radioconexionlatam.net.pe,https://www.radioconexionlatam.net.pe}
+      FC_DB_HOST: mariadb
+      FC_DB_PORT: 3306
+      FC_DB_NAME: ${FC_DB_NAME:-fanschoice}
+      FC_DB_USER: ${FC_DB_USER:-radiolatam}
+      FC_DB_PASSWORD: ${FC_DB_PASSWORD:-radio_pass}
+      UPLOADS_DIR: /app/uploads
     depends_on:
       db:
         condition: service_healthy
-    ports:
-      - "8000:8000"
+      mariadb:
+        condition: service_healthy
     volumes:
-      - ./backend/backend_fastapi/app/uploads:/app/uploads
+      - ./backend/uploads:/app/uploads
     networks:
       - radio_net
 
@@ -54,16 +80,20 @@ services:
     container_name: radio_fans_choice
     restart: always
     environment:
-      FC_DB_HOST: ${FC_DB_HOST}
-      FC_DB_NAME: ${FC_DB_NAME}
-      FC_DB_USER: ${FC_DB_USER}
-      FC_DB_PASSWORD: ${FC_DB_PASSWORD}
+      FC_DB_HOST: mariadb
+      FC_DB_PORT: 3306
+      FC_DB_NAME: ${FC_DB_NAME:-fanschoice}
+      FC_DB_USER: ${FC_DB_USER:-radiolatam}
+      FC_DB_PASSWORD: ${FC_DB_PASSWORD:-radio_pass}
       FC_GOOGLE_CLIENT_ID: ${FC_GOOGLE_CLIENT_ID}
       FC_GOOGLE_CLIENT_SECRET: ${FC_GOOGLE_CLIENT_SECRET}
       FC_RECAPTCHA_SECRET_KEY: ${FC_RECAPTCHA_SECRET_KEY}
       FC_RECAPTCHA_SITE_KEY: ${FC_RECAPTCHA_SITE_KEY}
       FC_APP_BASE: /FANS-CHOICE
       FC_GOOGLE_REDIRECT_URI: https://www.radioconexionlatam.net.pe/FANS-CHOICE/auth.php
+    depends_on:
+      mariadb:
+        condition: service_healthy
     volumes:
       - ./fans-choice:/var/www/html
     networks:
@@ -75,6 +105,7 @@ services:
     restart: always
     depends_on:
       - backend
+      - fans-choice
     ports:
       - "80:80"
       - "443:443"
@@ -87,6 +118,7 @@ services:
 
 volumes:
   db_data:
+  mariadb_data:
   caddy_data:
   caddy_config:
 

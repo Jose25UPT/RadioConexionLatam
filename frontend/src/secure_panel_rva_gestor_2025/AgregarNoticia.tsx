@@ -55,20 +55,25 @@ const AgregarNoticia: React.FC = () => {
 		setErrorMsg('');
 		setSubiendoImagen(true);
 		const formData = new FormData(); formData.append('file', file);
-			try {
-				const headers: Record<string, string> = {};
-				const token = localStorage.getItem('auth_token');
-				if (token) headers['Authorization'] = `Bearer ${token}`;
-				const response = await fetch(`${API_BASE}/api/uploads/imagen`, { method: 'POST', body: formData, headers });
-				if (!response.ok) throw new Error(await response.text());
-				const result = await response.json();
-				setFormulario(prev => ({ ...prev, imagen: result.url }));
-			} catch (e: any) {
+		try {
+			const headers: Record<string, string> = {};
+			const token = localStorage.getItem('auth_token');
+			if (token) headers['Authorization'] = `Bearer ${token}`;
+			const response = await fetch(`${API_BASE}/api/uploads/imagen`, { method: 'POST', body: formData, headers });
+			const result = await response.json().catch(() => ({}));
+			if (!response.ok) throw new Error(result?.detail || 'No se pudo subir la imagen');
+			setFormulario(prev => ({ ...prev, imagen: result.url }));
+		} catch (e: any) {
 			setErrorMsg('Error subiendo imagen: ' + (e?.message || ''));
 		} finally { setSubiendoImagen(false); }
 	};
 	const manejarCambioImagen = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const file = e.target.files?.[0]; if (file) subirImagen(file);
+		e.target.value = '';
+	};
+	const previewImagen = (url: string) => {
+		if (!url) return '';
+		return /^(https?:)?\/\//i.test(url) || url.startsWith('data:') ? url : `${API_BASE}${url}`;
 	};
 
 	const validar = (): string | null => {
@@ -124,11 +129,11 @@ const AgregarNoticia: React.FC = () => {
 
 					<div className="space-y-2">
 						<label className="flex justify-between items-center text-sm font-medium text-stone-700">
-							<span>Resumen (máx. 50 caracteres)</span>
-							<span className="text-xs text-stone-400">{formulario.resumen.length}/50</span>
+							<span>Resumen (máx. 300 caracteres)</span>
+							<span className="text-xs text-stone-400">{formulario.resumen.length}/300</span>
 						</label>
-						<textarea name="resumen" value={formulario.resumen} onChange={manejarCambio} rows={3} maxLength={50}
-							placeholder="Escribe un resumen atractivo (máx. 50 caracteres)"
+						<textarea name="resumen" value={formulario.resumen} onChange={manejarCambio} rows={3} maxLength={300}
+							placeholder="Escribe un resumen atractivo (máx. 300 caracteres)"
 							className="w-full p-3 border border-stone-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 resize-vertical" />
 					</div>
 
@@ -142,17 +147,22 @@ const AgregarNoticia: React.FC = () => {
 
 					<div className="space-y-2">
 						<label className="block text-sm font-medium text-stone-700">Imagen principal</label>
-						<div className="flex gap-3 items-start">
-							<div className="flex-1 space-y-2">
-								<input name="imagen" value={formulario.imagen} onChange={manejarCambio} placeholder="/api/uploads/..."
-									className="w-full p-3 border border-stone-300 rounded-lg focus:ring-amber-500" />
-								<div className="flex items-center gap-3 text-xs">
-									<input type="file" accept="image/*" onChange={manejarCambioImagen} disabled={subiendoImagen} />
-									<span>{subiendoImagen ? 'Subiendo...' : 'Sube un archivo o pega una URL'}</span>
+						<div className="flex flex-col sm:flex-row gap-3 items-start">
+							<div className="flex-1 space-y-2 w-full">
+								<input name="imagen" value={formulario.imagen} onChange={manejarCambio}
+									placeholder="https://ejemplo.com/imagen.jpg o /api/uploads/..."
+									className="w-full p-3 border border-stone-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500" />
+								<div className="flex flex-wrap items-center gap-3 text-xs text-stone-500">
+									<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={manejarCambioImagen} disabled={subiendoImagen}
+										className="text-xs file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-amber-50 file:text-amber-700 file:font-medium hover:file:bg-amber-100" />
+									<span>{subiendoImagen ? 'Subiendo y optimizando…' : 'Sube un archivo (máx. 5 MB) o pega una URL'}</span>
 								</div>
 							</div>
 							{formulario.imagen && (
-								<img src={formulario.imagen} alt="preview" className="w-28 h-20 object-cover rounded border border-stone-200" />
+								<img src={previewImagen(formulario.imagen)} alt="Vista previa de la imagen principal"
+									onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+									onLoad={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'block'; }}
+									className="w-36 h-24 object-cover rounded-lg border border-stone-200 flex-shrink-0 bg-stone-100" />
 							)}
 						</div>
 					</div>
