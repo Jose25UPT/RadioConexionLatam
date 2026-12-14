@@ -53,7 +53,7 @@ const ModernEditor: React.FC<ModernEditorProps> = ({
       <style>{`
         .modern-editor-container .ck-editor__editable {
           min-height: ${height};
-          font-family: 'Inter', sans-serif;
+          font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
           font-size: 16px;
           line-height: 1.7;
           padding: 20px;

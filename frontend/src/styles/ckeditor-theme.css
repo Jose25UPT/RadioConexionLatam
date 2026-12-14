@@ -1,14 +1,14 @@
-/* Estilos personalizados para CKEditor 5 - Tema Radio Valle */
-/* Tipograf�as cargadas globalmente desde index.html (Inter + Fraunces) */
+﻿/* Estilos personalizados para CKEditor 5 - Tema Radio Valle */
+/* Tipografia: Arial (stack del sistema, definida en tailwind.config.js) */
 
 /* Contenedor principal del editor */
 .ck-editor__main {
-  font-family: 'Inter', sans-serif;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
 }
 
 /* Área editable del contenido */
 .ck-editor__editable {
-  font-family: 'Inter', sans-serif !important;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif !important;
   font-size: 16px !important;
   line-height: 1.7 !important;
   color: #111827 !important; /* casi negro */
@@ -77,7 +77,7 @@
 
 /* Headings personalizados */
 .ck-content h1 {
-  font-family: 'Fraunces', Georgia, serif !important;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif !important;
   color: #92400e !important;
   font-weight: 700 !important;
   font-size: 2.5em !important;
@@ -86,7 +86,7 @@
 }
 
 .ck-content h2 {
-  font-family: 'Fraunces', Georgia, serif !important;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif !important;
   color: #a16207 !important;
   font-weight: 600 !important;
   font-size: 2em !important;
@@ -95,7 +95,7 @@
 }
 
 .ck-content h3 {
-  font-family: 'Fraunces', Georgia, serif !important;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif !important;
   color: #ca8a04 !important;
   font-weight: 500 !important;
   font-size: 1.5em !important;
@@ -103,7 +103,7 @@
 }
 
 .ck-content h4 {
-  font-family: 'Fraunces', Georgia, serif !important;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif !important;
   color: #d97706 !important;
   font-weight: 500 !important;
   font-size: 1.2em !important;
@@ -112,7 +112,7 @@
 
 /* Párrafos */
 .ck-content p {
-  font-family: 'Inter', sans-serif !important;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif !important;
   font-size: 16px !important;
   line-height: 1.7 !important;
   margin: 0.8em 0 !important;
@@ -151,7 +151,7 @@
   position: absolute !important;
   left: 0.2em !important;
   top: -0.1em !important;
-  font-family: 'Fraunces', Georgia, serif !important;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif !important;
 }
 
 /* Listas */
@@ -179,13 +179,13 @@
   font-weight: bold !important;
   padding: 12px !important;
   text-align: left !important;
-  font-family: 'Fraunces', Georgia, serif !important;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif !important;
 }
 
 .ck-content table td {
   border: 1px solid #fed7aa !important;
   padding: 10px !important;
-  font-family: 'Inter', sans-serif !important;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif !important;
 }
 
 .ck-content table tr:nth-child(even) {
@@ -237,7 +237,7 @@
 .ck-editor__editable .ck-placeholder::before {
   color: #a8a29e !important;
   font-style: italic !important;
-  font-family: 'Inter', sans-serif !important;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif !important;
 }
 
 /* Animaciones suaves para transiciones */

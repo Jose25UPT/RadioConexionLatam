@@ -76,76 +76,90 @@ const Login: React.FC = () => {
   };
 
   return (
-    <div className="grid min-h-screen bg-ink-950 lg:grid-cols-[1.05fr_1fr]">
+    <div className="min-h-screen bg-white lg:grid lg:grid-cols-[1.05fr_1fr]">
       {/* Panel de marca */}
-      <div className="relative hidden overflow-hidden border-r border-white/[0.06] lg:flex lg:flex-col lg:justify-between lg:p-12">
-        <div className="absolute inset-0 -z-10">
-          <img src="/portada1.png" alt="" aria-hidden="true" className="h-full w-full object-cover opacity-30" />
-          <div className="absolute inset-0 bg-gradient-to-br from-ink-950/95 via-ink-950/85 to-ink-950/95" />
-          <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_20%_15%,rgba(236,45,92,0.22),transparent_60%)]" />
-          <div className="grain absolute inset-0" />
-        </div>
+      <div className="relative hidden overflow-hidden bg-gradient-to-br from-purple-800 via-fuchsia-700 to-pink-600 lg:flex lg:flex-col lg:justify-between lg:p-12">
+        <img
+          src="/portada1.png"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover opacity-20 mix-blend-overlay"
+        />
+        <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_20%_15%,rgba(255,255,255,0.18),transparent_60%)]" />
+        <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
 
-        <Link to="/" className="inline-flex items-center gap-3">
-          <img src="/logo.jpg" alt="Radio Conexión Latam" className="h-11 w-11 rounded-2xl object-cover ring-1 ring-white/15" />
+        <Link to="/" className="relative inline-flex items-center gap-3">
+          <img
+            src="/logo.jpg"
+            alt="Radio Conexión Latam"
+            className="h-11 w-11 rounded-2xl object-cover ring-1 ring-white/30"
+          />
           <div className="leading-none">
             <p className="font-display text-lg font-semibold text-white">Radio Conexión</p>
-            <p className="mt-1.5 text-[9px] font-semibold uppercase tracking-[0.34em] text-brand-300">Latam</p>
+            <p className="mt-1.5 text-[9px] font-semibold uppercase tracking-[0.34em] text-white/60">Latam</p>
           </div>
         </Link>
 
-        <div className="max-w-md">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5">
-            <ShieldCheck className="h-3.5 w-3.5 text-gold-300" />
-            <span className="text-[10px] font-semibold uppercase tracking-label text-white/55">Área restringida</span>
+        <div className="relative max-w-md">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 backdrop-blur">
+            <ShieldCheck className="h-3.5 w-3.5 text-amber-200" />
+            <span className="text-[10px] font-semibold uppercase tracking-label text-white/80">Área restringida</span>
           </span>
           <h2 className="mt-6 font-display text-4xl font-semibold leading-[1.1] text-white">
-            El control de la señal, <span className="text-gradient-brand italic">en tus manos.</span>
+            El control de la señal,{' '}
+            <span className="bg-gradient-to-r from-amber-200 via-amber-100 to-white bg-clip-text italic text-transparent">
+              en tus manos.
+            </span>
           </h2>
-          <p className="mt-4 text-sm leading-relaxed text-white/45">
+          <p className="mt-4 text-sm leading-relaxed text-white/70">
             Publica noticias, gestiona notas y administra el contenido que conecta a toda Latinoamérica.
           </p>
         </div>
 
-        <p className="text-[11px] text-white/25">
+        <p className="relative text-[11px] text-white/45">
           © {new Date().getFullYear()} Radio Conexión Latam · Uso interno
         </p>
       </div>
 
       {/* Formulario */}
-      <div className="relative flex items-center justify-center px-5 py-14">
-        <div className="pointer-events-none absolute left-1/2 top-1/4 h-80 w-80 -translate-x-1/2 glow-brand opacity-30 blur-3xl" />
+      <div className="relative flex items-center justify-center bg-gradient-to-b from-white via-amber-50/40 to-white px-5 py-14">
+        <div className="pointer-events-none absolute left-1/2 top-10 h-64 w-64 -translate-x-1/2 rounded-full bg-amber-200/40 blur-3xl" />
 
         <div className="relative w-full max-w-sm">
           <Link
             to="/"
-            className="mb-8 inline-flex items-center gap-1.5 text-[12px] font-medium text-white/40 transition-colors hover:text-white lg:hidden"
+            className="mb-8 inline-flex items-center gap-1.5 text-[12px] font-medium text-stone-400 transition-colors hover:text-stone-700 lg:hidden"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Volver al sitio
           </Link>
 
           <div className="mb-8">
-            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-brand-300">
+            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-200 bg-amber-50 text-amber-600">
               <Lock className="h-5 w-5" />
             </div>
-            <h1 className="font-display text-3xl font-semibold text-white">Acceso al panel</h1>
-            <p className="mt-2 text-[13px] text-white/40">Ingresa con tus credenciales editoriales.</p>
+            <h1 className="font-display text-3xl font-semibold text-stone-900">Acceso al panel</h1>
+            <p className="mt-2 text-[13px] text-stone-500">
+              Ingresa con tus credenciales editoriales.
+            </p>
           </div>
 
           {sessionExpired ? (
-            <div className="mb-6 flex items-start gap-3 rounded-2xl border border-gold-300/25 bg-gold-500/[0.08] p-4 text-[12px] leading-relaxed text-gold-100">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" />
+            <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-[12px] leading-relaxed text-amber-800">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
               <span>Tu sesión ha expirado. Inicia sesión nuevamente para continuar.</span>
             </div>
           ) : null}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label htmlFor="usuario" className="mb-2 block text-[11px] font-semibold uppercase tracking-label text-white/40">
+              <label
+                htmlFor="usuario"
+                className="mb-2 block text-[11px] font-semibold uppercase tracking-label text-stone-500"
+              >
                 Usuario o email
               </label>
               <div className="relative">
-                <User className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/25" />
+                <User className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
                 <input
                   id="usuario"
                   value={username}
@@ -153,17 +167,20 @@ const Login: React.FC = () => {
                   required
                   autoComplete="username"
                   placeholder="tu_usuario"
-                  className="field pl-11"
+                  className="field-light pl-11"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="clave" className="mb-2 block text-[11px] font-semibold uppercase tracking-label text-white/40">
+              <label
+                htmlFor="clave"
+                className="mb-2 block text-[11px] font-semibold uppercase tracking-label text-stone-500"
+              >
                 Contraseña
               </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/25" />
+                <Lock className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
                 <input
                   id="clave"
                   type={showPassword ? 'text' : 'password'}
@@ -172,13 +189,13 @@ const Login: React.FC = () => {
                   required
                   autoComplete="current-password"
                   placeholder="••••••••"
-                  className="field pl-11 pr-11"
+                  className="field-light pl-11 pr-11"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                  className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-white/30 transition-colors hover:text-white"
+                  className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-stone-400 transition-colors hover:text-stone-700"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -186,7 +203,7 @@ const Login: React.FC = () => {
             </div>
 
             {error ? (
-              <div className="rounded-2xl border border-brand-400/30 bg-brand-500/10 p-3.5 text-[12px] text-brand-200">
+              <div className="rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-[12px] text-rose-700">
                 {error}
               </div>
             ) : null}
@@ -197,7 +214,7 @@ const Login: React.FC = () => {
             </button>
           </form>
 
-          <p className="mt-8 text-center text-[11px] text-white/25">
+          <p className="mt-8 text-center text-[11px] text-stone-400">
             Acceso monitoreado · Radio Conexión Latam
           </p>
         </div>

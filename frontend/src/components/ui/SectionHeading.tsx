@@ -6,6 +6,7 @@ interface SectionHeadingProps {
   description?: ReactNode;
   action?: ReactNode;
   align?: 'left' | 'center';
+  tone?: 'dark' | 'light';
   className?: string;
   id?: string;
 }
@@ -17,10 +18,12 @@ export default function SectionHeading({
   description,
   action,
   align = 'left',
+  tone = 'light',
   className = '',
   id,
 }: SectionHeadingProps) {
   const centered = align === 'center';
+  const dark = tone === 'dark';
   return (
     <div
       id={id}
@@ -32,16 +35,42 @@ export default function SectionHeading({
         .filter(Boolean)
         .join(' ')}
     >
-      <div className={centered ? 'max-w-2xl' : 'max-w-2xl'}>
+      <div className="max-w-2xl">
         {eyebrow ? (
           <div className={['mb-4 flex items-center gap-3', centered ? 'justify-center' : ''].join(' ')}>
-            <span className="h-px w-8 bg-gradient-to-r from-brand-400/80 to-transparent" />
-            <span className="eyebrow text-brand-200/80">{eyebrow}</span>
+            <span
+              className={[
+                'h-px w-8 bg-gradient-to-r to-transparent',
+                dark ? 'from-fuchsia-400/80' : 'from-fuchsia-500/70',
+              ].join(' ')}
+            />
+            <span
+              className={[
+                'text-[11px] font-semibold uppercase tracking-label',
+                dark ? 'text-fuchsia-200/80' : 'text-amber-700',
+              ].join(' ')}
+            >
+              {eyebrow}
+            </span>
           </div>
         ) : null}
-        <h2 className="title-display text-3xl leading-[1.1] sm:text-4xl lg:text-[2.75rem]">{title}</h2>
+        <h2
+          className={[
+            'font-display text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl lg:text-[2.75rem]',
+            dark ? 'text-white' : 'text-stone-900',
+          ].join(' ')}
+        >
+          {title}
+        </h2>
         {description ? (
-          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-300 sm:text-base">{description}</p>
+          <p
+            className={[
+              'mt-4 max-w-xl text-[15px] leading-relaxed sm:text-base',
+              dark ? 'text-white/45' : 'text-stone-500',
+            ].join(' ')}
+          >
+            {description}
+          </p>
         ) : null}
       </div>
       {action ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}

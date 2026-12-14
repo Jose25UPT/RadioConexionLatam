@@ -110,7 +110,7 @@ function RelacionadasCarrusel({
   const next = () => setSlide((s) => (s >= maxSlide ? 0 : s + 1));
 
   if (noticias.length === 0) {
-    return <p className="py-8 text-center text-sm text-white/35">No hay artículos relacionados disponibles.</p>;
+    return <p className="py-8 text-center text-sm text-stone-400">No hay artículos relacionados disponibles.</p>;
   }
 
   return (
@@ -130,7 +130,7 @@ function RelacionadasCarrusel({
                 }}
                 role="link"
                 tabIndex={0}
-                className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-white/[0.07] bg-ink-900/60 transition-all duration-500 ease-smooth hover:-translate-y-1 hover:border-white/20 hover:shadow-lift"
+                className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white transition-all duration-500 ease-smooth hover:-translate-y-1 hover:border-amber-200 hover:shadow-[0_28px_60px_-32px_rgba(146,64,14,0.28)]"
               >
                 <div className="relative h-44 overflow-hidden">
                   <img
@@ -139,21 +139,21 @@ function RelacionadasCarrusel({
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/20 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
                   {rel.categoria ? (
-                    <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-ink-950/70 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-label text-white/85 backdrop-blur">
+                    <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-label text-stone-700 backdrop-blur">
                       {rel.categoria}
                     </span>
                   ) : null}
                 </div>
                 <div className="flex flex-1 flex-col p-5">
-                  <h3 className="line-clamp-2 font-display text-[16px] font-semibold leading-snug text-white transition-colors group-hover:text-brand-200">
+                  <h3 className="line-clamp-2 font-display text-[16px] font-semibold leading-snug text-stone-900 transition-colors group-hover:text-fuchsia-700">
                     {rel.titulo}
                   </h3>
-                  <p className="mt-2 line-clamp-2 flex-1 text-[12px] leading-relaxed text-white/40">
+                  <p className="mt-2 line-clamp-2 flex-1 text-[12px] leading-relaxed text-stone-500">
                     {truncateWords(rel.resumen, 24)}
                   </p>
-                  <div className="mt-4 flex items-center gap-3 border-t border-white/[0.06] pt-3 text-[10px] text-white/30">
+                  <div className="mt-4 flex items-center gap-3 border-t border-stone-100 pt-3 text-[10px] text-stone-400">
                     <span className="inline-flex items-center gap-1">
                       <CalendarDays className="h-3 w-3" /> {formatFecha(rel.fecha)}
                     </span>
@@ -174,7 +174,7 @@ function RelacionadasCarrusel({
             type="button"
             onClick={prev}
             aria-label="Anterior"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-white/50 transition-colors hover:border-white/25 hover:text-white"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-500 transition-colors hover:border-amber-300 hover:text-amber-700"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -187,7 +187,7 @@ function RelacionadasCarrusel({
                 aria-label={`Grupo ${i + 1}`}
                 className={[
                   'rounded-full transition-all duration-300',
-                  i === slide ? 'h-1.5 w-6 bg-brand-400' : 'h-1.5 w-1.5 bg-white/20 hover:bg-white/40',
+                  i === slide ? 'h-1.5 w-6 bg-fuchsia-500' : 'h-1.5 w-1.5 bg-stone-300 hover:bg-stone-400',
                 ].join(' ')}
               />
             ))}
@@ -196,7 +196,7 @@ function RelacionadasCarrusel({
             type="button"
             onClick={next}
             aria-label="Siguiente"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-white/50 transition-colors hover:border-white/25 hover:text-white"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-500 transition-colors hover:border-amber-300 hover:text-amber-700"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -395,14 +395,16 @@ export default function NewsDetailModern() {
 
   if (loading) {
     return (
-      <div className="container-page py-14">
-        <Skeleton className="h-8 w-40" rounded="rounded-full" />
-        <Skeleton className="mt-6 h-[380px] w-full" rounded="rounded-3xl" />
-        <div className="mx-auto mt-10 max-w-3xl space-y-4">
-          <Skeleton className="h-5 w-4/5" rounded="rounded-full" />
-          <Skeleton className="h-4 w-full" rounded="rounded-full" />
-          <Skeleton className="h-4 w-11/12" rounded="rounded-full" />
-          <Skeleton className="h-4 w-3/5" rounded="rounded-full" />
+      <div className="min-h-screen bg-gradient-to-b from-amber-50/70 to-white">
+        <div className="container-page py-14">
+          <Skeleton tone="light" className="h-8 w-40" rounded="rounded-full" />
+          <Skeleton tone="light" className="mt-6 h-[380px] w-full" rounded="rounded-3xl" />
+          <div className="mx-auto mt-10 max-w-3xl space-y-4">
+            <Skeleton tone="light" className="h-5 w-4/5" rounded="rounded-full" />
+            <Skeleton tone="light" className="h-4 w-full" rounded="rounded-full" />
+            <Skeleton tone="light" className="h-4 w-11/12" rounded="rounded-full" />
+            <Skeleton tone="light" className="h-4 w-3/5" rounded="rounded-full" />
+          </div>
         </div>
       </div>
     );
@@ -410,10 +412,10 @@ export default function NewsDetailModern() {
 
   if (error || !noticia) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center px-5 text-center">
+      <div className="flex min-h-[60vh] flex-col items-center justify-center bg-gradient-to-b from-amber-50/70 to-white px-5 text-center">
         <p className="font-display text-7xl text-gradient-brand">404</p>
-        <h2 className="mt-3 font-display text-2xl text-white">Artículo no encontrado</h2>
-        <p className="mt-3 max-w-sm text-sm text-white/40">
+        <h2 className="mt-3 font-display text-2xl text-stone-900">Artículo no encontrado</h2>
+        <p className="mt-3 max-w-sm text-sm text-stone-500">
           {error || 'Lo sentimos, no pudimos encontrar el artículo que buscas.'}
         </p>
         <button type="button" onClick={() => navigate('/noticias')} className="btn btn-primary btn-md mt-7">
@@ -424,7 +426,7 @@ export default function NewsDetailModern() {
   }
 
   return (
-    <div className="relative">
+    <div className="relative bg-white">
       <Helmet>
         <title>{`${title} | ${siteName}`}</title>
         <meta name="description" content={description} />
@@ -549,7 +551,7 @@ export default function NewsDetailModern() {
 
       {/* Riel de compartir */}
       <div className="fixed left-5 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-center gap-3 xl:flex">
-        <span className="text-[9px] font-semibold uppercase tracking-label text-white/20 [writing-mode:vertical-rl]">
+        <span className="text-[9px] font-semibold uppercase tracking-label text-stone-400 [writing-mode:vertical-rl]">
           Compartir
         </span>
         <a
@@ -557,7 +559,7 @@ export default function NewsDetailModern() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Compartir en Facebook"
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-white/40 transition-colors hover:border-white/25 hover:text-white"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-400 transition-colors hover:border-fuchsia-300 hover:text-fuchsia-600"
         >
           <Facebook className="h-3.5 w-3.5" />
         </a>
@@ -566,7 +568,7 @@ export default function NewsDetailModern() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Compartir en WhatsApp"
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-white/40 transition-colors hover:border-white/25 hover:text-white"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-400 transition-colors hover:border-emerald-300 hover:text-emerald-600"
         >
           <MessageCircle className="h-3.5 w-3.5" />
         </a>
@@ -574,19 +576,19 @@ export default function NewsDetailModern() {
           type="button"
           onClick={handleShare}
           aria-label="Copiar enlace"
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-white/40 transition-colors hover:border-white/25 hover:text-white"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-400 transition-colors hover:border-amber-300 hover:text-amber-700"
         >
-          {copied ? <Check className="h-3.5 w-3.5 text-gold-300" /> : <Link2 className="h-3.5 w-3.5" />}
+          {copied ? <Check className="h-3.5 w-3.5 text-amber-600" /> : <Link2 className="h-3.5 w-3.5" />}
         </button>
       </div>
 
       {/* Cuerpo */}
-      <section className="relative py-16" ref={bodyRef}>
-        <div className="pointer-events-none absolute -left-40 top-40 h-80 w-80 glow-brand opacity-20 blur-3xl" />
+      <section className="relative bg-white py-16" ref={bodyRef}>
+        <div className="pointer-events-none absolute -left-40 top-40 h-80 w-80 rounded-full bg-fuchsia-200/30 blur-3xl" />
         <div className="container-page relative">
           <article className="mx-auto max-w-[760px]">
             <div
-              className="prose-noticia"
+              className="prose-noticia-light"
               dangerouslySetInnerHTML={{
                 __html: DOMPurify.sanitize(resolveOembedToIframe(noticia.contenido || ''), {
                   ADD_TAGS: ['iframe'],
@@ -597,11 +599,11 @@ export default function NewsDetailModern() {
             />
 
             {noticia.destacado ? (
-              <blockquote className="my-12 rounded-2xl border-l-2 border-gold-400 bg-gradient-to-r from-gold-500/[0.08] to-transparent p-7">
-                <p className="font-display text-xl italic leading-relaxed text-white/85 sm:text-2xl">
+              <blockquote className="my-12 rounded-2xl border-l-2 border-amber-400 bg-gradient-to-r from-amber-50 to-transparent p-7">
+                <p className="font-display text-xl italic leading-relaxed text-stone-800 sm:text-2xl">
                   “{noticia.destacado}”
                 </p>
-                <cite className="mt-4 block text-[11px] font-semibold uppercase not-italic tracking-label text-gold-300/80">
+                <cite className="mt-4 block text-[11px] font-semibold uppercase not-italic tracking-label text-amber-700">
                   — Del artículo
                 </cite>
               </blockquote>
@@ -612,16 +614,16 @@ export default function NewsDetailModern() {
 
       {/* Autor */}
       {noticia.autor_info ? (
-        <section className="border-y border-white/[0.06] bg-white/[0.015] py-16">
+        <section className="border-y border-amber-100 bg-amber-50/40 py-16">
           <div className="container-page">
-            <div className="mx-auto max-w-[760px] overflow-hidden rounded-3xl border border-white/[0.08] bg-ink-900/70">
-              <div className="relative h-20 bg-gradient-to-r from-brand-700 via-brand-500 to-gold-500">
+            <div className="mx-auto max-w-[760px] overflow-hidden rounded-3xl border border-amber-100 bg-white shadow-sm">
+              <div className="relative h-20 bg-gradient-to-r from-purple-700 via-fuchsia-600 to-amber-500">
                 <div className="grain absolute inset-0" />
               </div>
 
               <div className="px-6 pb-7 sm:px-8">
                 <div className="-mt-10 mb-5 flex flex-col gap-4 sm:flex-row sm:items-end">
-                  <div className="rounded-2xl bg-ink-900 p-1">
+                  <div className="rounded-2xl bg-white p-1 ring-1 ring-amber-100">
                     <img
                       src={autorAvatar}
                       alt={noticia.autor_info.nombre || 'Autor'}
@@ -630,37 +632,37 @@ export default function NewsDetailModern() {
                   </div>
 
                   <div className="flex-1 pb-1 text-center sm:text-left">
-                    <p className="text-[10px] font-semibold uppercase tracking-label text-white/30">Sobre el autor</p>
-                    <h3 className="mt-1 font-display text-2xl font-semibold text-white">
+                    <p className="text-[10px] font-semibold uppercase tracking-label text-stone-400">Sobre el autor</p>
+                    <h3 className="mt-1 font-display text-2xl font-semibold text-stone-900">
                       {noticia.autor_info.nombre || 'Redacción'}
                     </h3>
                     {noticia.autor_info.titulo ? (
-                      <p className="text-[12px] font-medium text-brand-300">{noticia.autor_info.titulo}</p>
+                      <p className="text-[12px] font-medium text-fuchsia-600">{noticia.autor_info.titulo}</p>
                     ) : null}
                     {noticia.programa ? (
-                      <p className="mt-0.5 text-[11px] text-white/35">Programa: {noticia.programa}</p>
+                      <p className="mt-0.5 text-[11px] text-stone-400">Programa: {noticia.programa}</p>
                     ) : null}
                   </div>
 
                   {(noticia.autor_info.articulos_total ?? 0) > 0 ? (
-                    <div className="shrink-0 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-2 text-center">
-                      <p className="font-display text-2xl font-semibold text-gold-300">
+                    <div className="shrink-0 rounded-2xl border border-amber-100 bg-amber-50/70 px-4 py-2 text-center">
+                      <p className="font-display text-2xl font-semibold text-amber-600">
                         {noticia.autor_info.articulos_total}
                       </p>
-                      <p className="text-[9px] font-semibold uppercase tracking-label text-white/30">Artículos</p>
+                      <p className="text-[9px] font-semibold uppercase tracking-label text-stone-500">Artículos</p>
                     </div>
                   ) : null}
                 </div>
 
                 {noticia.autor_info.descripcion ? (
-                  <p className="text-sm leading-relaxed text-white/50">{noticia.autor_info.descripcion}</p>
+                  <p className="text-sm leading-relaxed text-stone-600">{noticia.autor_info.descripcion}</p>
                 ) : null}
 
                 {noticia.autor_info.redes_sociales &&
                 Object.keys(noticia.autor_info.redes_sociales).length > 0 ? (
                   <div className="mt-6">
-                    <p className="mb-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-label text-white/25">
-                      <span className="h-1.5 w-1.5 rounded-full bg-brand-500" /> Presencia digital
+                    <p className="mb-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-label text-stone-400">
+                      <span className="h-1.5 w-1.5 rounded-full bg-fuchsia-500" /> Presencia digital
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {ordenarRedes(noticia.autor_info.redes_sociales).map(([platform, platformUrl]) => (
@@ -669,7 +671,7 @@ export default function NewsDetailModern() {
                           href={normalizeUrl(platformUrl)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[11px] font-medium capitalize text-white/55 transition-colors hover:border-white/25 hover:text-white"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-[11px] font-medium capitalize text-stone-600 transition-colors hover:border-fuchsia-300 hover:text-fuchsia-700"
                         >
                           {platform.toLowerCase() === 'web' ? (
                             <Globe className="h-3 w-3" />
@@ -687,7 +689,7 @@ export default function NewsDetailModern() {
                   <button
                     type="button"
                     onClick={toggleArticulosAutor}
-                    className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-[11px] font-semibold text-white/65 transition-colors hover:border-white/25 hover:text-white"
+                    className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-4 py-2 text-[11px] font-semibold text-stone-700 transition-colors hover:border-amber-300 hover:text-amber-800"
                   >
                     <User className="h-3.5 w-3.5" />
                     {cargandoArticulos
@@ -699,19 +701,19 @@ export default function NewsDetailModern() {
                   </button>
 
                   {mostrarArticulos ? (
-                    <div className="mt-3 overflow-hidden rounded-2xl border border-white/[0.07]">
+                    <div className="mt-3 overflow-hidden rounded-2xl border border-stone-200">
                       {articulosAutor.length === 0 ? (
-                        <p className="p-4 text-sm text-white/35">No hay más artículos de este autor.</p>
+                        <p className="p-4 text-sm text-stone-500">No hay más artículos de este autor.</p>
                       ) : (
-                        <ul className="divide-y divide-white/[0.06]">
+                        <ul className="divide-y divide-stone-100">
                           {articulosAutor.map((a) => (
                             <li key={a.id}>
                               <a
                                 href={`/noticia/${a.slug ?? a.id}`}
-                                className="group flex items-center justify-between gap-3 px-4 py-3 text-[13px] text-white/60 transition-colors hover:bg-white/[0.03] hover:text-white"
+                                className="group flex items-center justify-between gap-3 px-4 py-3 text-[13px] text-stone-600 transition-colors hover:bg-amber-50 hover:text-amber-800"
                               >
                                 <span className="line-clamp-1">{a.titulo}</span>
-                                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-white/20 transition-colors group-hover:text-brand-300" />
+                                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-stone-300 transition-colors group-hover:text-fuchsia-500" />
                               </a>
                             </li>
                           ))}
@@ -727,20 +729,22 @@ export default function NewsDetailModern() {
       ) : null}
 
       {/* Relacionadas */}
-      <section className="py-20">
+      <section className="bg-white py-20">
         <div className="container-page">
           <div className="mb-10 flex items-end justify-between gap-6">
             <div>
               <div className="mb-3 flex items-center gap-3">
-                <span className="h-px w-8 bg-gradient-to-r from-brand-400/80 to-transparent" />
-                <span className="eyebrow text-brand-200/80">Sigue leyendo</span>
+                <span className="h-px w-8 bg-gradient-to-r from-fuchsia-500/70 to-transparent" />
+                <span className="text-[11px] font-semibold uppercase tracking-label text-amber-700">Sigue leyendo</span>
               </div>
-              <h2 className="title-display text-3xl sm:text-4xl">Artículos relacionados</h2>
+              <h2 className="font-display text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">
+                Artículos relacionados
+              </h2>
             </div>
             <button
               type="button"
               onClick={() => navigate('/noticias')}
-              className="hidden shrink-0 items-center gap-1.5 text-[12px] font-semibold text-white/45 transition-colors hover:text-white sm:inline-flex"
+              className="hidden shrink-0 items-center gap-1.5 text-[12px] font-semibold text-stone-500 transition-colors hover:text-stone-900 sm:inline-flex"
             >
               Ver todas <ArrowUpRight className="h-3.5 w-3.5" />
             </button>

@@ -7,10 +7,7 @@ import AudioPlayer from './components/layout/AudioPlayer';
 import SocialFloating from './components/layout/SocialFloating';
 import ScrollToTop from './components/layout/ScrollToTop';
 
-import Hero from './components/home/Hero';
-import NewsSection from './components/home/NewsSection';
-import FansChoiceBanner from './components/home/FansChoiceBanner';
-import SocialMedia from './components/home/SocialMedia';
+import Home from './pages/Home';
 
 import AllNewsModern from './components/AllNewsModern';
 import NewsDetailModern from './components/NewsDetailModern';
@@ -43,7 +40,7 @@ interface ShellProps {
 /** Estructura común: cabecera, contenido, pie y reproductor persistente. */
 function Shell({ children, isMenuOpen, setIsMenuOpen }: ShellProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-ink-950">
+    <div className="flex min-h-screen flex-col bg-white">
       <Header isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
       <main className="flex-1">{children}</main>
       <Footer />
@@ -154,10 +151,7 @@ export default function App() {
           path="/"
           element={
             <Shell isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen}>
-              <Hero />
-              <FansChoiceBanner />
-              <NewsSection />
-              <SocialMedia />
+              <Home />
             </Shell>
           }
         />

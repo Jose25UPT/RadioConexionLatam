@@ -162,13 +162,13 @@ export default function AllNewsModern() {
       onClick={(e) => handleShare(e, noticia)}
       title="Copiar enlace"
       className={[
-        'inline-flex items-center gap-1.5 rounded-full border border-white/10 text-white/45 transition-colors hover:border-white/25 hover:text-white',
+        'inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 text-amber-700 transition-colors hover:bg-amber-100',
         compact ? 'px-2.5 py-1 text-[10px]' : 'px-3 py-1.5 text-[11px]',
       ].join(' ')}
     >
       {copiedId === noticia.id ? (
         <>
-          <Check className="h-3 w-3 text-gold-300" /> Copiado
+          <Check className="h-3 w-3" /> Copiado
         </>
       ) : (
         <>
@@ -179,38 +179,43 @@ export default function AllNewsModern() {
   );
 
   return (
-    <div className="relative pb-24">
+    <div className="relative bg-gradient-to-b from-amber-50 via-orange-50/60 to-white pb-24">
       <Helmet>
         <title>Noticias | Radio Conexión Latam</title>
         <meta name="description" content="Noticias, reseñas y análisis de anime, cultura pop y actualidad en Latinoamérica." />
       </Helmet>
 
-      <div className="pointer-events-none absolute -right-40 top-0 h-96 w-96 glow-brand opacity-25 blur-3xl" />
+      {/* Fondo cálido de la sección editorial */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[540px] bg-gradient-to-b from-amber-50 via-orange-50/70 to-transparent" />
+      <div className="pointer-events-none absolute -right-40 top-0 h-96 w-96 glow-gold opacity-40 blur-3xl" />
 
       {/* Cabecera */}
       <section className="container-page relative pt-10 sm:pt-14">
-        <div className="flex flex-col gap-6 border-b border-white/[0.08] pb-8 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-6 border-b border-amber-200/70 pb-8 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <div className="mb-4 flex items-center gap-3">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-400" />
-                <span className="text-[10px] font-semibold uppercase tracking-label text-white/55">
+              <span className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-white px-3 py-1.5 shadow-sm">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500" />
+                <span className="text-[10px] font-semibold uppercase tracking-label text-amber-700">
                   Actualizado en tiempo real
                 </span>
               </span>
             </div>
-            <h1 className="title-display text-4xl sm:text-5xl lg:text-6xl">
-              Noticias <span className="text-gradient-brand italic">& análisis</span>
+            <h1 className="font-display text-4xl font-semibold tracking-tight text-stone-900 sm:text-5xl lg:text-6xl">
+              Noticias{' '}
+              <span className="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 bg-clip-text italic text-transparent">
+                & análisis
+              </span>
             </h1>
-            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-white/45">
+            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-stone-600">
               Reseñas, tendencias y todo lo que ocurre en la escena otaku y la cultura pop de la región.
             </p>
           </div>
 
           <div className="flex shrink-0 items-center gap-3">
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-3 text-center">
-              <p className="font-display text-2xl font-semibold text-white">{filteredNews.length}</p>
-              <p className="text-[10px] font-semibold uppercase tracking-label text-white/30">Artículos</p>
+            <div className="rounded-2xl border border-amber-200 bg-white px-5 py-3 text-center shadow-sm">
+              <p className="font-display text-2xl font-semibold text-stone-900">{filteredNews.length}</p>
+              <p className="text-[10px] font-semibold uppercase tracking-label text-stone-400">Artículos</p>
             </div>
           </div>
         </div>
@@ -219,11 +224,11 @@ export default function AllNewsModern() {
       {/* Tendencias */}
       {trending.length > 0 ? (
         <section className="container-page relative pt-6">
-          <div className="flex items-center gap-4 overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.02] py-3 pl-4">
-            <span className="inline-flex shrink-0 items-center gap-2 text-[10px] font-bold uppercase tracking-label text-gold-300">
+          <div className="flex items-center gap-4 overflow-hidden rounded-2xl border border-amber-200/80 bg-white/80 py-3 pl-4 shadow-sm backdrop-blur">
+            <span className="inline-flex shrink-0 items-center gap-2 text-[10px] font-bold uppercase tracking-label text-amber-700">
               <Sparkles className="h-3.5 w-3.5" /> Tendencias
             </span>
-            <span className="h-4 w-px shrink-0 bg-white/10" />
+            <span className="h-4 w-px shrink-0 bg-amber-200" />
             <div className="marquee flex-1">
               <div className="marquee-track gap-8">
                 {[0, 1].map((rep) => (
@@ -235,11 +240,11 @@ export default function AllNewsModern() {
                         onClick={() => navigate(`/noticia/${t.slug}`)}
                         className="group flex shrink-0 items-center gap-3"
                       >
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-label text-white/40">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-label text-amber-700">
                           <CategoriaIcon nombre={t.categoria} className="h-2.5 w-2.5" />
                           {t.categoria}
                         </span>
-                        <span className="whitespace-nowrap text-[12px] font-medium text-white/60 transition-colors group-hover:text-white">
+                        <span className="whitespace-nowrap text-[12px] font-medium text-stone-600 transition-colors group-hover:text-amber-700">
                           {t.titulo}
                         </span>
                       </button>
@@ -253,23 +258,23 @@ export default function AllNewsModern() {
       ) : null}
 
       {/* Filtros */}
-      <section className="sticky top-[60px] z-30 mt-8 border-y border-white/[0.07] bg-ink-950/85 backdrop-blur-xl md:top-[96px]">
+      <section className="sticky top-[60px] z-30 mt-8 border-y border-amber-200/70 bg-white/90 backdrop-blur-xl md:top-[96px]">
         <div className="container-page py-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
               <input
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Buscar por título o contenido…"
-                className="field !rounded-full !py-2.5 pl-11 pr-10"
+                className="w-full rounded-full border border-stone-200 bg-white py-2.5 pl-11 pr-10 text-sm text-stone-800 shadow-sm outline-none transition-colors placeholder:text-stone-400 focus:border-amber-400 focus:ring-2 focus:ring-amber-200"
               />
               {searchTerm ? (
                 <button
                   type="button"
                   onClick={() => setSearchTerm('')}
                   aria-label="Limpiar búsqueda"
-                  className="absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-white/35 hover:bg-white/10 hover:text-white"
+                  className="absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-stone-400 hover:bg-stone-100 hover:text-stone-700"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -281,21 +286,21 @@ export default function AllNewsModern() {
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as Orden)}
                 aria-label="Ordenar por"
-                className="select-dark !rounded-full !py-2.5 text-[12px]"
+                className="rounded-full border border-stone-200 bg-white px-4 py-2.5 text-[12px] font-medium text-stone-700 shadow-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-200"
               >
                 <option value="fecha">Más recientes</option>
                 <option value="popularidad">Popularidad</option>
                 <option value="vistas">Más vistas</option>
               </select>
 
-              <div className="flex items-center gap-1 rounded-full border border-white/10 p-1">
+              <div className="flex items-center gap-1 rounded-full border border-stone-200 bg-white p-1 shadow-sm">
                 <button
                   type="button"
                   onClick={() => setViewMode('grid')}
                   aria-label="Vista de cuadrícula"
                   className={[
                     'flex h-8 w-8 items-center justify-center rounded-full transition-colors',
-                    viewMode === 'grid' ? 'bg-white/10 text-white' : 'text-white/35 hover:text-white',
+                    viewMode === 'grid' ? 'bg-amber-500 text-white' : 'text-stone-400 hover:text-stone-700',
                   ].join(' ')}
                 >
                   <LayoutGrid className="h-3.5 w-3.5" />
@@ -306,7 +311,7 @@ export default function AllNewsModern() {
                   aria-label="Vista de lista"
                   className={[
                     'flex h-8 w-8 items-center justify-center rounded-full transition-colors',
-                    viewMode === 'list' ? 'bg-white/10 text-white' : 'text-white/35 hover:text-white',
+                    viewMode === 'list' ? 'bg-amber-500 text-white' : 'text-stone-400 hover:text-stone-700',
                   ].join(' ')}
                 >
                   <List className="h-3.5 w-3.5" />
@@ -316,7 +321,7 @@ export default function AllNewsModern() {
               <button
                 type="button"
                 onClick={limpiar}
-                className="rounded-full px-3 py-2 text-[12px] font-medium text-white/40 transition-colors hover:text-white"
+                className="rounded-full px-3 py-2 text-[12px] font-medium text-stone-500 transition-colors hover:text-amber-700"
               >
                 Limpiar
               </button>
@@ -327,6 +332,7 @@ export default function AllNewsModern() {
             {categorias.map((cat) => (
               <Chip
                 key={cat}
+                tone="light"
                 active={selectedCategory === cat}
                 onClick={() => setSelectedCategory(cat)}
                 className="whitespace-nowrap"
@@ -345,19 +351,24 @@ export default function AllNewsModern() {
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }, (_, i) => (
               <div key={i} className="space-y-3">
-                <Skeleton className="aspect-[16/10] w-full" />
-                <Skeleton className="h-4 w-4/5" rounded="rounded-full" />
-                <Skeleton className="h-3 w-3/5" rounded="rounded-full" />
+                <Skeleton tone="light" className="aspect-[16/10] w-full" />
+                <Skeleton tone="light" className="h-4 w-4/5" rounded="rounded-full" />
+                <Skeleton tone="light" className="h-3 w-3/5" rounded="rounded-full" />
               </div>
             ))}
           </div>
         ) : currentNews.length === 0 ? (
           <EmptyState
+            tone="light"
             icon={<Search className="h-6 w-6" />}
             title="Sin resultados"
             description="No encontramos artículos con esos filtros. Prueba con otra búsqueda o categoría."
             action={
-              <button type="button" onClick={limpiar} className="btn btn-outline btn-md mt-2">
+              <button
+                type="button"
+                onClick={limpiar}
+                className="mt-2 rounded-full border border-amber-300 bg-amber-50 px-5 py-2.5 text-sm font-semibold text-amber-800 transition-colors hover:bg-amber-100"
+              >
                 Limpiar filtros
               </button>
             }
@@ -373,7 +384,7 @@ export default function AllNewsModern() {
                 }}
                 role="link"
                 tabIndex={0}
-                className="group flex cursor-pointer flex-col overflow-hidden rounded-3xl border border-white/[0.07] bg-ink-900/60 transition-all duration-500 ease-smooth hover:-translate-y-1 hover:border-white/20 hover:bg-ink-900 hover:shadow-lift"
+                className="group flex cursor-pointer flex-col overflow-hidden rounded-3xl border border-amber-100 bg-white shadow-sm transition-all duration-500 ease-smooth hover:-translate-y-1 hover:border-amber-300 hover:shadow-[0_24px_60px_-30px_rgba(245,158,11,0.45)]"
               >
                 <div className="relative aspect-[16/10] overflow-hidden">
                   <img
@@ -382,27 +393,27 @@ export default function AllNewsModern() {
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-700 ease-smooth group-hover:scale-[1.06]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/20 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-stone-900/70 via-stone-900/10 to-transparent" />
 
                   <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-ink-950/70 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-label text-white/85 backdrop-blur">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-white/95 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-label text-stone-700 shadow-sm backdrop-blur">
                       <CategoriaIcon nombre={noticia.categoria} className="h-2.5 w-2.5" />
                       {noticia.categoria}
                     </span>
                     {noticia.destacada ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-gold-300/30 bg-gold-500/20 px-2 py-1 text-[9px] font-bold uppercase tracking-label text-gold-200 backdrop-blur">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2 py-1 text-[9px] font-bold uppercase tracking-label text-white shadow-sm">
                         <Star className="h-2.5 w-2.5" /> Destacado
                       </span>
                     ) : null}
                   </div>
 
                   {noticia.es_internacional ? (
-                    <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full border border-white/15 bg-ink-950/70 px-2 py-1 text-[9px] font-bold uppercase tracking-label text-white/80 backdrop-blur">
-                      <Globe className="h-2.5 w-2.5" /> Global
+                    <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 px-2 py-1 text-[9px] font-bold uppercase tracking-label text-white shadow-sm">
+                      <Globe className="h-2.5 w-2.5" /> Internacional
                     </span>
                   ) : null}
 
-                  <div className="absolute inset-x-4 bottom-3 flex items-center gap-3 text-[10px] text-white/50">
+                  <div className="absolute inset-x-4 bottom-3 flex items-center gap-3 text-[10px] text-white/85">
                     <span className="inline-flex items-center gap-1">
                       <CalendarDays className="h-3 w-3" /> {formatFecha(noticia.fecha)}
                     </span>
@@ -413,27 +424,27 @@ export default function AllNewsModern() {
                 </div>
 
                 <div className="flex flex-1 flex-col p-5">
-                  <h2 className="line-clamp-3 font-display text-[18px] font-semibold leading-snug text-white transition-colors duration-300 group-hover:text-brand-200">
+                  <h2 className="line-clamp-3 font-display text-[18px] font-semibold leading-snug text-stone-900 transition-colors duration-300 group-hover:text-amber-700">
                     {noticia.titulo}
                   </h2>
-                  <p className="mt-2.5 line-clamp-3 flex-1 text-[13px] leading-relaxed text-white/40">
+                  <p className="mt-2.5 line-clamp-3 flex-1 text-[13px] leading-relaxed text-stone-600">
                     {truncateWords(noticia.resumen || noticia.contenido, 32)}
                   </p>
 
-                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/[0.06] pt-4">
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-stone-100 pt-4">
                     <div className="flex min-w-0 items-center gap-2">
                       {noticia.autor_info?.avatar ? (
                         <img
                           src={mediaUrl(noticia.autor_info.avatar)}
                           alt={noticia.autor_info?.nombre || ''}
-                          className="h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-white/15"
+                          className="h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-stone-200"
                         />
                       ) : (
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-gold-500">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-orange-500">
                           <User className="h-3 w-3 text-white" />
                         </span>
                       )}
-                      <span className="truncate text-[11px] text-white/50">
+                      <span className="truncate text-[11px] text-stone-500">
                         {noticia.autor_info?.nombre || 'Redacción'}
                       </span>
                     </div>
@@ -454,7 +465,7 @@ export default function AllNewsModern() {
                 }}
                 role="link"
                 tabIndex={0}
-                className="group flex cursor-pointer flex-col overflow-hidden rounded-3xl border border-white/[0.07] bg-ink-900/60 transition-all duration-500 hover:border-white/20 hover:bg-ink-900 sm:flex-row"
+                className="group flex cursor-pointer flex-col overflow-hidden rounded-3xl border border-amber-100 bg-white shadow-sm transition-all duration-500 hover:border-amber-300 hover:shadow-[0_24px_60px_-30px_rgba(245,158,11,0.45)] sm:flex-row"
               >
                 <div className="relative h-52 shrink-0 overflow-hidden sm:h-auto sm:w-72">
                   <img
@@ -463,15 +474,15 @@ export default function AllNewsModern() {
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ink-950/80 via-transparent to-transparent sm:bg-gradient-to-r" />
-                  <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-ink-950/70 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-label text-white/85 backdrop-blur">
+                  <div className="absolute inset-0 bg-gradient-to-t from-stone-900/60 via-transparent to-transparent sm:bg-gradient-to-r" />
+                  <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-white/95 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-label text-stone-700 shadow-sm backdrop-blur">
                     <CategoriaIcon nombre={noticia.categoria} className="h-2.5 w-2.5" />
                     {noticia.categoria}
                   </span>
                 </div>
 
                 <div className="flex flex-1 flex-col p-5 sm:p-6">
-                  <div className="mb-2 flex flex-wrap items-center gap-3 text-[10px] text-white/35">
+                  <div className="mb-2 flex flex-wrap items-center gap-3 text-[10px] text-stone-400">
                     <span className="inline-flex items-center gap-1">
                       <CalendarDays className="h-3 w-3" /> {formatFecha(noticia.fecha)}
                     </span>
@@ -479,39 +490,39 @@ export default function AllNewsModern() {
                       <Eye className="h-3 w-3" /> {noticia.vistas.toLocaleString()}
                     </span>
                     {noticia.es_internacional ? (
-                      <span className="inline-flex items-center gap-1 text-gold-300/80">
+                      <span className="inline-flex items-center gap-1 text-emerald-600">
                         <Globe className="h-3 w-3" /> Internacional
                       </span>
                     ) : null}
                   </div>
 
-                  <h2 className="line-clamp-2 font-display text-xl font-semibold leading-snug text-white transition-colors group-hover:text-brand-200 sm:text-2xl">
+                  <h2 className="line-clamp-2 font-display text-xl font-semibold leading-snug text-stone-900 transition-colors group-hover:text-amber-700 sm:text-2xl">
                     {noticia.titulo}
                   </h2>
-                  <p className="mt-2 line-clamp-2 flex-1 text-[13px] leading-relaxed text-white/40">
+                  <p className="mt-2 line-clamp-2 flex-1 text-[13px] leading-relaxed text-stone-600">
                     {truncateWords(noticia.resumen || noticia.contenido, 40)}
                   </p>
 
-                  <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/[0.06] pt-4">
+                  <div className="mt-5 flex items-center justify-between gap-3 border-t border-stone-100 pt-4">
                     <div className="flex min-w-0 items-center gap-2.5">
                       {noticia.autor_info?.avatar ? (
                         <img
                           src={mediaUrl(noticia.autor_info.avatar)}
                           alt={noticia.autor_info?.nombre || ''}
-                          className="h-7 w-7 shrink-0 rounded-full object-cover ring-1 ring-white/15"
+                          className="h-7 w-7 shrink-0 rounded-full object-cover ring-1 ring-stone-200"
                         />
                       ) : (
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-gold-500">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-orange-500">
                           <User className="h-3 w-3 text-white" />
                         </span>
                       )}
-                      <span className="truncate text-[11px] text-white/50">
+                      <span className="truncate text-[11px] text-stone-500">
                         {noticia.autor_info?.nombre || 'Redacción'}
                       </span>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       {shareButton(noticia)}
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-white/40 transition-all group-hover:border-brand-400/50 group-hover:text-brand-200">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-stone-200 text-stone-400 transition-all group-hover:border-amber-300 group-hover:text-amber-700">
                         <ArrowUpRight className="h-3.5 w-3.5" />
                       </span>
                     </div>
@@ -529,7 +540,7 @@ export default function AllNewsModern() {
               type="button"
               onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
               disabled={currentPage === 1}
-              className="flex h-10 items-center gap-1.5 rounded-full border border-white/10 px-4 text-[12px] text-white/55 transition-colors hover:border-white/25 hover:text-white disabled:opacity-30"
+              className="flex h-10 items-center gap-1.5 rounded-full border border-stone-200 bg-white px-4 text-[12px] text-stone-600 transition-colors hover:border-amber-300 hover:text-amber-700 disabled:opacity-30"
             >
               <ChevronLeft className="h-4 w-4" /> <span className="hidden sm:inline">Anterior</span>
             </button>
@@ -544,8 +555,8 @@ export default function AllNewsModern() {
                   className={[
                     'h-9 w-9 rounded-full text-[12px] font-semibold transition-colors',
                     currentPage === page
-                      ? 'bg-brand-500 text-white shadow-glow'
-                      : 'text-white/45 hover:bg-white/[0.06] hover:text-white',
+                      ? 'bg-amber-500 text-white shadow-[0_12px_26px_-12px_rgba(245,158,11,0.9)]'
+                      : 'text-stone-500 hover:bg-amber-50 hover:text-amber-700',
                   ].join(' ')}
                 >
                   {page}
@@ -557,7 +568,7 @@ export default function AllNewsModern() {
               type="button"
               onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
               disabled={currentPage === totalPages}
-              className="flex h-10 items-center gap-1.5 rounded-full border border-white/10 px-4 text-[12px] text-white/55 transition-colors hover:border-white/25 hover:text-white disabled:opacity-30"
+              className="flex h-10 items-center gap-1.5 rounded-full border border-stone-200 bg-white px-4 text-[12px] text-stone-600 transition-colors hover:border-amber-300 hover:text-amber-700 disabled:opacity-30"
             >
               <span className="hidden sm:inline">Siguiente</span> <ChevronRight className="h-4 w-4" />
             </button>
@@ -570,7 +581,7 @@ export default function AllNewsModern() {
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Volver arriba"
-          className="fixed bottom-28 right-5 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-ink-900/90 text-white/60 shadow-card backdrop-blur-xl transition-colors hover:text-white sm:bottom-32 sm:right-8"
+          className="fixed bottom-28 right-5 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-amber-500 text-white shadow-lg transition-colors hover:bg-amber-600 sm:bottom-32 sm:right-8"
         >
           <ArrowUp className="h-4 w-4" />
         </button>

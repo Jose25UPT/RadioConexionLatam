@@ -96,7 +96,7 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: HeaderProps) {
   return (
     <header className="sticky top-0 z-50">
       {/* Barra superior de emisora */}
-      <div className="hidden border-b border-white/[0.06] bg-ink-950/90 backdrop-blur-xl md:block">
+      <div className="hidden border-b border-white/10 bg-purple-950/95 backdrop-blur-xl md:block">
         <div className="container-page flex h-9 items-center justify-between">
           <div className="flex items-center gap-4">
             <LiveDot label="En vivo" size="sm" />
@@ -126,7 +126,7 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: HeaderProps) {
       {/* Barra principal */}
       <div
         className={[
-          'border-b bg-ink-950/75 backdrop-blur-xl transition-all duration-500 ease-smooth',
+          'border-b bg-gradient-to-r from-purple-800 via-fuchsia-700 to-pink-600 transition-all duration-500 ease-smooth',
           scrolled ? 'border-white/10 shadow-[0_20px_50px_-40px_rgba(0,0,0,1)]' : 'border-white/[0.04]',
         ].join(' ')}
       >

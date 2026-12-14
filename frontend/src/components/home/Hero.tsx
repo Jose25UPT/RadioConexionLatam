@@ -1,147 +1,122 @@
-import { ArrowRight, Play, Radio as RadioIcon, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { ArrowRight, Play, Radio as RadioIcon } from 'lucide-react';
+import { useNoticias } from '../../lib/useNoticias';
+import { formatFecha, mediaUrl, slugify, truncateWords } from '../../lib/format';
 import { requestPlay } from '../../lib/socials';
+import { PHOTOS } from '../../lib/images';
 import Equalizer from '../ui/Equalizer';
 import LiveDot from '../ui/LiveDot';
-
-const STATS = [
-  { value: '24/7', label: 'Señal continua' },
-  { value: 'LATAM', label: 'Cobertura regional' },
-  { value: 'Diario', label: 'Nuevas historias' },
-];
+import Skeleton from '../ui/Skeleton';
 
 export default function Hero() {
-  const handlePlay = () => {
-    requestPlay();
-  };
+  const { data, loading } = useNoticias('destacada=true', 1);
+  const latest = data[0];
+  const href = latest ? `/noticia/${latest.slug || slugify(latest.titulo)}` : '/noticias';
 
   return (
-    <section id="inicio" className="relative isolate overflow-hidden">
-      {/* Fondo cinematográfico */}
-      <div className="absolute inset-0 -z-10">
-        <img
-          src="/portada1.png"
-          alt=""
-          aria-hidden="true"
-          className="h-full w-full scale-105 object-cover object-center"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-ink-950/80 via-ink-950/90 to-ink-950" />
-        <div className="absolute inset-0 bg-[radial-gradient(80%_60%_at_15%_20%,rgba(236,45,92,0.22),transparent_60%),radial-gradient(60%_50%_at_85%_10%,rgba(223,169,75,0.14),transparent_60%)]" />
-        <div className="grain absolute inset-0" />
-      </div>
+    <section className="relative isolate overflow-hidden bg-ink-950 text-white">
+      {/* Fondo: Akihabara de noche, atenuado con la paleta de la casa. */}
+      <img
+        src={PHOTOS.hero}
+        alt=""
+        aria-hidden="true"
+        loading="eager"
+        className="absolute inset-0 h-full w-full object-cover object-center opacity-40"
+      />
+      <div className="absolute inset-0 bg-gradient-to-br from-ink-950 via-ink-950/85 to-purple-950/30" />
+      <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-transparent to-ink-950/50" />
+      <div className="pointer-events-none absolute -right-24 top-1/4 h-72 w-72 rounded-full bg-fuchsia-500/20 blur-3xl" />
+      <div className="grain pointer-events-none absolute inset-0" />
 
-      <div className="container-page relative">
-        <div className="grid items-center gap-14 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:py-24">
-          {/* Texto */}
-          <div className="animate-fade-up">
-            <div className="inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.04] py-1.5 pl-3 pr-4 backdrop-blur">
-              <LiveDot size="sm" />
-              <span className="text-[10px] font-semibold uppercase tracking-label text-white/65">En vivo</span>
-              <span className="h-3 w-px bg-white/15" />
-              <span className="text-[10px] font-medium uppercase tracking-label text-white/35">Desde Latinoamérica</span>
+      <div className="container-page relative py-14 sm:py-20 lg:py-24">
+        <div className="grid items-center gap-12 lg:grid-cols-[1.02fr_0.98fr]">
+          <div className="max-w-xl">
+            <div className="flex items-center gap-3">
+              <LiveDot label="En vivo" size="sm" />
+              <span className="h-3 w-px bg-white/20" />
+              <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/45">
+                Radio · Anime · Cultura pop
+              </span>
             </div>
 
-            <h1 className="mt-7 font-display text-[2.6rem] font-semibold leading-[1.03] tracking-tight text-white text-shadow-hero sm:text-6xl lg:text-[4.15rem]">
-              Siempre conectados
-              <br />
-              con <span className="text-gradient-brand italic">la cultura que nos une.</span>
+            <h1 className="mt-6 text-[2.3rem] font-bold leading-[1.03] tracking-tight text-white sm:text-5xl lg:text-[3.4rem]">
+              {latest?.titulo || 'La escena otaku, sin filtro.'}
             </h1>
 
-            <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-white/55 sm:text-base">
-              Noticias, música y conversación sin filtros. Una señal independiente que acompaña a
-              Latinoamérica las 24 horas del día.
+            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-white/60">
+              {latest?.resumen
+                ? truncateWords(latest.resumen, 26)
+                : 'Noticias, reseñas y recomendaciones para quienes viven el anime y la cultura pop.'}
             </p>
 
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <button type="button" onClick={handlePlay} className="btn btn-primary btn-lg group">
-                <Play className="h-4 w-4 fill-current transition-transform duration-300 group-hover:scale-110" />
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <button type="button" onClick={requestPlay} className="btn btn-gold btn-lg">
+                <RadioIcon className="h-4 w-4" />
                 Escuchar en vivo
               </button>
-              <Link to="/noticias" className="btn btn-outline btn-lg group">
-                Explorar noticias
-                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+              <Link
+                to={href}
+                className="btn btn-lg border border-white/20 bg-white/5 text-white backdrop-blur transition-colors hover:border-white/40 hover:bg-white/10"
+              >
+                {latest ? 'Leer la nota' : 'Ver noticias'}
+                <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
 
-            <dl className="mt-12 grid max-w-lg grid-cols-3 divide-x divide-white/[0.08] border-t border-white/[0.08] pt-6">
-              {STATS.map((stat) => (
-                <div key={stat.label} className="px-4 first:pl-0">
-                  <dt className="font-display text-xl font-semibold text-white sm:text-2xl">{stat.value}</dt>
-                  <dd className="mt-1 text-[10px] font-medium uppercase tracking-label text-white/35">
-                    {stat.label}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            {latest && (
+              <p className="mt-8 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/35">
+                {latest.categoria}
+                <span className="mx-2.5 text-white/20">/</span>
+                {formatFecha(latest.fecha)}
+              </p>
+            )}
           </div>
 
-          {/* Tarjeta "al aire" */}
-          <div className="relative mx-auto w-full max-w-[400px] animate-fade-up [animation-delay:120ms]">
-            <div className="absolute -inset-6 -z-10 rounded-[40px] glow-brand opacity-60 blur-2xl" />
+          {/* Pieza principal 16:9 */}
+          <div className="group">
+            <Link
+              to={href}
+              className="relative block overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] shadow-[0_50px_120px_-45px_rgba(217,70,239,0.55)]"
+            >
+              <div className="relative aspect-video overflow-hidden">
+                {loading ? (
+                  <Skeleton tone="dark" className="h-full w-full" rounded="rounded-none" />
+                ) : latest ? (
+                  <>
+                    <img
+                      src={mediaUrl(latest.imagen)}
+                      alt={latest.titulo}
+                      loading="eager"
+                      className="h-full w-full object-cover transition-transform duration-[900ms] ease-smooth group-hover:scale-[1.04]"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-transparent" />
 
-            <div className="rounded-[30px] border border-white/10 bg-white/[0.045] p-4 shadow-lift backdrop-blur-xl">
-              <div className="flex items-center justify-between px-1 pb-3">
-                <span className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-label text-white/45">
-                  <RadioIcon className="h-3.5 w-3.5 text-brand-300" /> Al aire
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-500/15 px-2.5 py-1 text-[9px] font-bold uppercase tracking-label text-brand-200">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-400" /> Live
-                </span>
-              </div>
+                    <span className="absolute inset-0 flex items-center justify-center">
+                      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-ink-950 shadow-2xl transition-transform duration-300 group-hover:scale-105">
+                        <Play className="ml-1 h-6 w-6 fill-current" />
+                      </span>
+                    </span>
 
-              <div className="relative overflow-hidden rounded-[22px]">
-                <img
-                  src="/logo.jpg"
-                  alt="Portada de Radio Conexión Latam"
-                  className="aspect-[4/3] w-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-ink-950/20 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-4">
-                  <p className="text-[10px] font-semibold uppercase tracking-label text-white/50">Radio Conexión Latam</p>
-                  <p className="mt-1 font-display text-2xl font-semibold leading-tight text-white">
-                    Conexión Musical
-                  </p>
-                </div>
-              </div>
+                    <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-black/45 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-white/85 opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100">
+                      <Equalizer bars={4} className="h-2.5" />
+                      Vista previa
+                    </span>
 
-              <div className="flex items-center justify-between gap-3 px-1 pt-4">
-                <div>
-                  <p className="text-[11px] font-medium text-white/70">Programación continua</p>
-                  <p className="text-[11px] text-white/35">Siempre conectados</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handlePlay}
-                  aria-label="Reproducir señal en vivo"
-                  className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-ink-950 shadow-lg transition-transform duration-300 hover:scale-105"
-                >
-                  <Play className="ml-0.5 h-5 w-5 fill-current" />
-                </button>
+                    <span className="absolute inset-x-4 bottom-4 line-clamp-1 text-[12px] font-semibold text-white/90">
+                      {latest.titulo}
+                    </span>
+                  </>
+                ) : (
+                  <div className="flex h-full items-center justify-center bg-gradient-to-br from-purple-900 to-fuchsia-900 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/60">
+                    Próximamente
+                  </div>
+                )}
               </div>
-
-              <div className="mt-4 flex items-center justify-between rounded-2xl border border-white/[0.07] bg-ink-950/60 px-4 py-3">
-                <Equalizer bars={14} className="h-5 opacity-80" />
-                <span className="text-[10px] font-semibold uppercase tracking-label text-white/30">
-                  Audio HD
-                </span>
-              </div>
-            </div>
+            </Link>
+            <p className="mt-3 text-right text-[10px] font-semibold uppercase tracking-[0.18em] text-white/30">
+              Última publicación
+            </p>
           </div>
-        </div>
-
-        {/* Cinta inferior */}
-        <div className="flex items-center justify-between border-t border-white/[0.07] py-5">
-          <Link
-            to="/fans-choice-resultados"
-            className="group inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-label text-white/40 transition-colors hover:text-gold-300"
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            LATAM Awards · Fans Choice 2026
-            <ArrowRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-1" />
-          </Link>
-          <span className="hidden text-[10px] uppercase tracking-label text-white/20 sm:block">
-            Desliza para descubrir
-          </span>
         </div>
       </div>
     </section>

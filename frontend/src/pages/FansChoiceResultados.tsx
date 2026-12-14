@@ -1,9 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, Crown, Medal, Trophy, Vote } from 'lucide-react';
 import { fetchJson } from '../lib/api';
-import EmptyState from '../components/ui/EmptyState';
-import Skeleton from '../components/ui/Skeleton';
+import { ArrowLeft, Trophy } from 'lucide-react';
 
 interface Candidate {
   position: number;
@@ -38,53 +36,43 @@ const MEDALS = ['🥇', '🥈', '🥉'];
 function BarResult({ candidate }: { candidate: Candidate }) {
   const [width, setWidth] = useState(0);
   useEffect(() => {
-    const t = setTimeout(() => setWidth(candidate.percentage), 120);
+    const t = setTimeout(() => setWidth(candidate.percentage), 100);
     return () => clearTimeout(t);
   }, [candidate.percentage]);
 
   return (
     <div
-      className={[
-        'rounded-2xl border px-3.5 py-3 transition-colors',
+      className={`rounded-xl border p-3 transition-shadow ${
         candidate.is_winner
-          ? 'border-gold-300/30 bg-gold-500/[0.07]'
-          : 'border-white/[0.05] bg-white/[0.015]',
-      ].join(' ')}
+          ? 'border-amber-300 bg-amber-50 shadow-sm'
+          : 'border-stone-100 bg-stone-50'
+      }`}
     >
       <div className="mb-2 flex items-center gap-3">
-        <span className="w-7 shrink-0 text-center text-base leading-none">
-          {MEDALS[candidate.position - 1] ?? (
-            <span className="text-[11px] font-semibold text-white/30">{candidate.position}</span>
-          )}
+        <span className="w-8 flex-shrink-0 text-center text-xl leading-none">
+          {MEDALS[candidate.position - 1] ?? candidate.position}
         </span>
         <p
-          className={[
-            'min-w-0 flex-1 truncate text-[12.5px] font-medium leading-tight',
-            candidate.is_winner ? 'text-gold-100' : 'text-white/65',
-          ].join(' ')}
+          className={`flex-1 text-sm font-semibold leading-tight ${
+            candidate.is_winner ? 'text-amber-800' : 'text-stone-700'
+          }`}
         >
           {candidate.name}
         </p>
-        <div className="shrink-0 text-right">
-          <p
-            className={[
-              'text-[13px] font-bold leading-none tabular-nums',
-              candidate.is_winner ? 'text-gold-300' : 'text-white/60',
-            ].join(' ')}
-          >
+        <div className="min-w-[52px] flex-shrink-0 text-right">
+          <p className={`text-base font-black leading-none ${candidate.is_winner ? 'text-amber-700' : 'text-stone-600'}`}>
             {candidate.votes.toLocaleString()}
           </p>
-          <p className="mt-0.5 text-[9px] text-white/25">{candidate.percentage}%</p>
+          <p className="text-xs text-stone-400">{candidate.percentage}%</p>
         </div>
       </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
+      <div className="h-2 overflow-hidden rounded-full bg-stone-200">
         <div
-          className={[
-            'h-full rounded-full transition-all duration-1000 ease-out',
+          className={`h-full rounded-full transition-all duration-700 ease-out ${
             candidate.is_winner
-              ? 'bg-gradient-to-r from-gold-300 to-gold-500'
-              : 'bg-gradient-to-r from-brand-600 to-brand-400',
-          ].join(' ')}
+              ? 'bg-gradient-to-r from-amber-400 to-yellow-400'
+              : 'bg-gradient-to-r from-purple-400 to-fuchsia-400'
+          }`}
           style={{ width: `${width}%` }}
         />
       </div>
@@ -95,38 +83,39 @@ function BarResult({ candidate }: { candidate: Candidate }) {
 function CategoryCard({ cat }: { cat: Category }) {
   const winner = cat.candidates[0];
   return (
-    <div className="overflow-hidden rounded-3xl border border-white/[0.07] bg-ink-900/60 transition-shadow duration-500 hover:shadow-card">
-      <div className="relative flex items-center justify-between gap-3 border-b border-white/[0.06] bg-gradient-to-r from-brand-500/[0.08] to-transparent px-5 py-4">
+    <div className="overflow-hidden rounded-3xl border border-purple-100 bg-white shadow-md transition-shadow hover:shadow-lg">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-purple-600 to-fuchsia-600 px-5 py-4">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-lg">
-            {CAT_ICONS[cat.id] ?? '🎯'}
-          </span>
+          <span className="flex-shrink-0 text-2xl">{CAT_ICONS[cat.id] ?? '🎯'}</span>
           <div className="min-w-0">
-            <p className="text-[9px] font-bold uppercase tracking-label text-white/25">Categoría {cat.id}</p>
-            <h3 className="truncate font-display text-[15px] font-semibold leading-tight text-white">{cat.name}</h3>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-white/60">Categoría {cat.id}</p>
+            <h3 className="truncate text-base font-black leading-tight text-white">{cat.name}</h3>
           </div>
         </div>
-        <div className="shrink-0 text-right">
-          <p className="text-[9px] uppercase tracking-label text-white/25">Votos</p>
-          <p className="text-lg font-bold leading-none tabular-nums text-white">{cat.total_votes.toLocaleString()}</p>
+        <div className="flex-shrink-0 text-right">
+          <p className="text-[10px] uppercase tracking-widest text-white/60">Votos</p>
+          <p className="text-xl font-black text-white">{cat.total_votes.toLocaleString()}</p>
         </div>
       </div>
 
-      {winner && winner.votes > 0 ? (
-        <div className="mx-4 mt-4 flex items-center gap-3 rounded-2xl border border-gold-300/25 bg-gradient-to-r from-gold-500/[0.10] to-transparent px-4 py-3">
-          <Crown className="h-5 w-5 shrink-0 text-gold-300" />
-          <div className="min-w-0">
-            <p className="text-[9px] font-bold uppercase tracking-label text-gold-400/80">Ganador</p>
-            <p className="truncate text-[13px] font-semibold leading-tight text-gold-100">{winner.name}</p>
+      {/* Winner callout */}
+      {winner && winner.votes > 0 && (
+        <div className="mx-5 mb-2 mt-4 flex items-center gap-3 rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 to-yellow-50 px-4 py-2.5">
+          <span className="text-2xl">🥇</span>
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-amber-600">Ganador</p>
+            <p className="text-sm font-black leading-tight text-amber-800">{winner.name}</p>
           </div>
-          <div className="ml-auto shrink-0 text-right">
-            <p className="text-base font-bold leading-none text-gold-300">{winner.percentage}%</p>
-            <p className="text-[9px] text-white/30">{winner.votes} votos</p>
+          <div className="ml-auto text-right">
+            <p className="text-lg font-black text-amber-700">{winner.percentage}%</p>
+            <p className="text-[10px] text-amber-500">{winner.votes} votos</p>
           </div>
         </div>
-      ) : null}
+      )}
 
-      <div className="space-y-2 p-4">
+      {/* All candidates */}
+      <div className="space-y-2 px-5 pb-5 pt-2">
         {cat.candidates.map((cand) => (
           <BarResult key={cand.name} candidate={cand} />
         ))}
@@ -157,87 +146,98 @@ export default function FansChoiceResultados() {
   const totalVotos = data?.categories.reduce((s, c) => s + c.total_votes, 0) ?? 0;
 
   return (
-    <div className="relative pb-24">
-      <div className="pointer-events-none absolute left-1/2 top-0 h-96 w-[680px] -translate-x-1/2 glow-gold opacity-25 blur-3xl" />
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-fuchsia-50 to-pink-50">
+      {/* Hero */}
+      <div className="relative overflow-hidden bg-gradient-to-r from-purple-700 via-fuchsia-700 to-pink-600">
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{ background: 'radial-gradient(ellipse at 60% 50%, rgba(217,70,239,0.3) 0%, transparent 70%)' }}
+        />
+        <div className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-white opacity-10" />
+        <div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-white opacity-10" />
 
-      {/* Cabecera */}
-      <section className="container-page relative pt-10 sm:pt-14">
-        <div className="text-center">
+        <div className="relative z-10 mx-auto max-w-5xl px-6 py-14 text-center">
           <Link
             to="/"
-            className="mb-8 inline-flex items-center gap-1.5 text-[12px] font-medium text-white/40 transition-colors hover:text-white"
+            className="mb-6 inline-flex items-center gap-2 text-sm text-white/70 transition-colors hover:text-white"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> Volver al inicio
+            <ArrowLeft className="h-4 w-4" /> Volver al inicio
           </Link>
 
-          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl border border-gold-300/25 bg-gradient-to-br from-gold-500/20 to-transparent">
-            <Trophy className="h-9 w-9 text-gold-300" />
-          </div>
+          <div className="mb-3 text-6xl">🏆</div>
+          <p className="mb-1 text-xs font-bold uppercase tracking-widest text-white/60">LATAM Awards</p>
+          <h1 className="mb-3 font-display text-4xl font-semibold text-white md:text-5xl">Fans Choice 2026</h1>
+          <p className="mb-4 text-lg text-white/80">Resultados Oficiales</p>
 
-          <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-gold-300/70">LATAM Awards</p>
-          <h1 className="mt-3 font-display text-4xl font-semibold sm:text-6xl">
-            Fans Choice <span className="text-gradient-gold italic">2026</span>
-          </h1>
-          <p className="mt-3 text-sm text-white/45 sm:text-base">Resultados oficiales de la comunidad</p>
-
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-[11px] text-white/50">
-              <CalendarDays className="h-3.5 w-3.5" />
-              Votos válidos hasta el 30 de abril de 2026 · 23:59
-            </span>
-            <Link to="/salon-de-la-fama" className="btn btn-gold btn-md">
-              <Medal className="h-4 w-4" /> Salón de la Fama
+          <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
+            <Link
+              to="/salon-de-la-fama"
+              className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-5 py-2.5 text-sm font-bold text-white backdrop-blur-sm transition-colors hover:bg-white/25"
+            >
+              🏅 Ver Salón de la Fama
             </Link>
           </div>
-        </div>
-      </section>
 
-      <div className="container-page relative mt-12">
-        {loading ? (
-          <div className="grid gap-6 lg:grid-cols-2">
-            {Array.from({ length: 4 }, (_, i) => (
-              <div key={i} className="rounded-3xl border border-white/[0.06] p-5">
-                <Skeleton className="h-10 w-2/3" rounded="rounded-full" />
-                <Skeleton className="mt-5 h-16 w-full" rounded="rounded-2xl" />
-                <Skeleton className="mt-3 h-12 w-full" rounded="rounded-2xl" />
-                <Skeleton className="mt-3 h-12 w-full" rounded="rounded-2xl" />
-              </div>
-            ))}
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/15 px-5 py-2 text-sm text-white backdrop-blur-sm">
+            <span>📅</span>
+            <span>Votos válidos hasta el 30 de abril de 2026 · 23:59</span>
           </div>
-        ) : fetchError ? (
-          <EmptyState icon={<Trophy className="h-6 w-6" />} title="No se pudieron cargar los resultados" description={fetchError} />
-        ) : data ? (
+
+          {!loading && !fetchError && (
+            <p className="mt-3 text-sm text-white/50">
+              {totalVotos.toLocaleString()} votos en {data?.categories.length} categorías
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="mx-auto max-w-6xl px-4 py-12">
+        {loading && (
+          <div className="flex flex-col items-center justify-center gap-4 py-24">
+            <Trophy className="h-12 w-12 animate-bounce text-purple-300" />
+            <p className="animate-pulse font-semibold text-purple-600">Cargando resultados…</p>
+          </div>
+        )}
+
+        {!loading && fetchError && (
+          <div className="mx-auto max-w-md py-20 text-center">
+            <p className="mb-4 text-5xl">⚠️</p>
+            <h2 className="mb-2 text-xl font-bold text-stone-700">No se pudieron cargar los resultados</h2>
+            <p className="break-all rounded-xl bg-stone-100 px-4 py-3 font-mono text-sm text-stone-500">{fetchError}</p>
+          </div>
+        )}
+
+        {!loading && !fetchError && data && (
           <>
-            {/* Resumen */}
-            <div className="mb-10 grid gap-3 sm:grid-cols-3">
+            {/* Summary bar */}
+            <div className="mb-10 flex flex-wrap justify-center gap-4">
               {[
-                { label: 'Total de votos', value: totalVotos.toLocaleString(), icon: <Vote className="h-4 w-4" /> },
-                { label: 'Categorías', value: data.categories.length, icon: <Trophy className="h-4 w-4" /> },
-                { label: 'Cierre de votación', value: '30 Abr 2026', icon: <CalendarDays className="h-4 w-4" /> },
+                { label: 'Total de votos', value: totalVotos.toLocaleString(), icon: '🗳️' },
+                { label: 'Categorías', value: data.categories.length, icon: '🏷️' },
+                { label: 'Cierre de votación', value: '30 Abr 2026', icon: '🔒' },
               ].map((s) => (
                 <div
                   key={s.label}
-                  className="flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-5 py-4"
+                  className="flex items-center gap-3 rounded-2xl border border-purple-100 bg-white px-5 py-3 shadow-sm"
                 >
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-gold-300/20 bg-gold-500/10 text-gold-300">
-                    {s.icon}
-                  </span>
+                  <span className="text-2xl">{s.icon}</span>
                   <div>
-                    <p className="text-[9px] font-semibold uppercase tracking-label text-white/30">{s.label}</p>
-                    <p className="font-display text-lg font-semibold text-white">{s.value}</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-stone-400">{s.label}</p>
+                    <p className="text-lg font-black text-stone-800">{s.value}</p>
                   </div>
                 </div>
               ))}
             </div>
 
-            {/* Categorías */}
-            <div className="grid gap-6 lg:grid-cols-2">
+            {/* Category grid */}
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
               {data.categories.map((cat) => (
                 <CategoryCard key={cat.id} cat={cat} />
               ))}
             </div>
           </>
-        ) : null}
+        )}
       </div>
     </div>
   );

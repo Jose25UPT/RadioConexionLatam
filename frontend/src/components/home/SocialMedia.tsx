@@ -33,14 +33,14 @@ function PhoneHeader({
   url: string;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-3.5">
+    <div className="flex items-center justify-between gap-3 border-b border-stone-100 px-4 py-3.5">
       <div className="flex min-w-0 items-center gap-2.5">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-white/70">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-stone-600">
           {icon}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-[12px] font-semibold text-white">{name}</p>
-          <p className="truncate text-[10px] text-white/35">{handle}</p>
+          <p className="truncate text-[12px] font-semibold text-stone-900">{name}</p>
+          <p className="truncate text-[10px] text-stone-400">{handle}</p>
         </div>
       </div>
       <a
@@ -48,7 +48,7 @@ function PhoneHeader({
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Abrir ${name}`}
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white/35 transition-colors hover:bg-white/[0.06] hover:text-white"
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-stone-300 transition-colors hover:bg-stone-100 hover:text-stone-700"
       >
         <ExternalLink className="h-3.5 w-3.5" />
       </a>
@@ -58,8 +58,9 @@ function PhoneHeader({
 
 export default function SocialMedia() {
   return (
-    <section id="redes" className="relative scroll-mt-header overflow-hidden border-t border-white/[0.06] bg-ink-950 py-20 sm:py-24">
-      <div className="pointer-events-none absolute left-1/2 top-0 h-80 w-[700px] -translate-x-1/2 glow-brand opacity-25 blur-3xl" />
+    <section id="redes" className="relative scroll-mt-header overflow-hidden bg-white py-20 sm:py-24">
+      <div className="pointer-events-none absolute left-1/2 top-0 h-80 w-[700px] -translate-x-1/2 rounded-full bg-fuchsia-200/25 blur-3xl" />
+      <div className="pointer-events-none absolute bottom-0 right-0 h-72 w-72 rounded-full bg-amber-200/25 blur-3xl" />
 
       <div className="container-page relative">
         <SectionHeading
@@ -67,7 +68,10 @@ export default function SocialMedia() {
           eyebrow="Comunidad"
           title={
             <>
-              Síguenos <span className="text-gradient-brand italic">donde estés</span>
+              Síguenos{' '}
+              <span className="bg-gradient-to-r from-fuchsia-600 via-purple-600 to-amber-500 bg-clip-text italic text-transparent">
+                donde estés
+              </span>
             </>
           }
           description="Contenido exclusivo, detrás de cámaras y nuestra programación en todas tus plataformas."
@@ -84,7 +88,7 @@ export default function SocialMedia() {
                 url={FB_URL}
               />
               <div className="px-3 pb-4 pt-3">
-                <div className="overflow-hidden rounded-2xl bg-white/[0.02] ring-1 ring-white/[0.06]">
+                <div className="overflow-hidden rounded-2xl bg-stone-50 ring-1 ring-stone-200">
                   <iframe
                     title="Facebook de Radio Conexión Latam"
                     src={fbPluginSrc}
@@ -98,7 +102,7 @@ export default function SocialMedia() {
                     className="block w-full"
                   />
                 </div>
-                <p className="mt-3 px-1 text-[10px] leading-relaxed text-white/30">
+                <p className="mt-3 px-1 text-[10px] leading-relaxed text-stone-400">
                   Noticias y transmisiones en directo desde nuestra página oficial.
                 </p>
               </div>
@@ -116,11 +120,11 @@ export default function SocialMedia() {
               />
               <div className="px-4 pb-5 pt-5">
                 <div className="flex items-center gap-4">
-                  <div className="rounded-full bg-gradient-to-tr from-gold-500 via-brand-500 to-brand-400 p-[2px]">
+                  <div className="rounded-full bg-gradient-to-tr from-amber-400 via-fuchsia-500 to-purple-600 p-[2px]">
                     <img
                       src="/logo.jpg"
                       alt="Radio Conexión Latam en Instagram"
-                      className="h-16 w-16 rounded-full border-2 border-ink-950 object-cover"
+                      className="h-16 w-16 rounded-full border-2 border-white object-cover"
                     />
                   </div>
                   <dl className="grid flex-1 grid-cols-3 text-center">
@@ -130,16 +134,16 @@ export default function SocialMedia() {
                       { k: 'Seguidos', v: '312' },
                     ].map((s) => (
                       <div key={s.k}>
-                        <dt className="text-[9px] uppercase tracking-wide text-white/30">{s.k}</dt>
-                        <dd className="text-[13px] font-semibold text-white">{s.v}</dd>
+                        <dt className="text-[9px] uppercase tracking-wide text-stone-400">{s.k}</dt>
+                        <dd className="text-[13px] font-semibold text-stone-900">{s.v}</dd>
                       </div>
                     ))}
                   </dl>
                 </div>
 
                 <div className="mt-4">
-                  <p className="text-[12px] font-semibold text-white">Radio Conexión Latam</p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-white/40">
+                  <p className="text-[12px] font-semibold text-stone-900">Radio Conexión Latam</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-stone-500">
                     Cultura pop, música y comunidad. Historias que conectan a toda Latinoamérica. 🎙️
                   </p>
                 </div>
@@ -148,22 +152,22 @@ export default function SocialMedia() {
                   href={IG_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-brand-500 to-brand-400 py-2.5 text-[11px] font-semibold text-white transition-opacity hover:opacity-90"
+                  className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-pink-500 py-2.5 text-[11px] font-semibold text-white transition-opacity hover:opacity-90"
                 >
                   <Instagram className="h-3.5 w-3.5" /> Seguir en Instagram
                 </a>
 
                 <div className="mt-4 grid grid-cols-3 gap-1.5">
                   {[
-                    'from-brand-500/70 to-brand-700/40',
-                    'from-gold-400/60 to-gold-700/30',
-                    'from-ink-600/70 to-ink-800/40',
-                    'from-brand-400/40 to-gold-500/30',
-                    'from-gold-300/50 to-brand-600/30',
-                    'from-ink-500/60 to-brand-800/30',
-                    'from-brand-600/50 to-ink-800/40',
-                    'from-gold-500/40 to-ink-700/40',
-                    'from-ink-600/60 to-gold-700/30',
+                    'from-fuchsia-500/80 to-pink-500/50',
+                    'from-amber-400/80 to-orange-500/40',
+                    'from-purple-600/70 to-fuchsia-700/40',
+                    'from-pink-400/60 to-amber-400/40',
+                    'from-amber-300/70 to-fuchsia-500/40',
+                    'from-fuchsia-600/60 to-purple-800/40',
+                    'from-purple-500/60 to-pink-600/40',
+                    'from-amber-500/50 to-orange-700/40',
+                    'from-fuchsia-700/50 to-amber-600/30',
                   ].map((tone, i) => (
                     <a
                       key={i}
@@ -173,8 +177,8 @@ export default function SocialMedia() {
                       aria-label="Ver publicación en Instagram"
                       className={`group relative flex aspect-square items-center justify-center overflow-hidden rounded-md bg-gradient-to-br ${tone}`}
                     >
-                      <Music2 className="h-4 w-4 text-white/50 transition-transform duration-300 group-hover:scale-110" />
-                      <span className="absolute inset-0 bg-ink-950/0 transition-colors group-hover:bg-ink-950/20" />
+                      <Music2 className="h-4 w-4 text-white/70 transition-transform duration-300 group-hover:scale-110" />
+                      <span className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/10" />
                     </a>
                   ))}
                 </div>
@@ -192,7 +196,7 @@ export default function SocialMedia() {
                 url={`https://open.spotify.com/show/${SPOTIFY_SHOW}`}
               />
               <div className="px-3 pb-5 pt-3">
-                <div className="overflow-hidden rounded-2xl ring-1 ring-white/[0.06]">
+                <div className="overflow-hidden rounded-2xl ring-1 ring-stone-200">
                   <iframe
                     title="Podcast de Radio Conexión Latam en Spotify"
                     src={spotifyEmbed}
@@ -211,15 +215,15 @@ export default function SocialMedia() {
                       href={`https://open.spotify.com/show/${SPOTIFY_SHOW}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5 transition-colors hover:border-white/15 hover:bg-white/[0.05]"
+                      className="group flex items-center gap-3 rounded-xl border border-stone-200 bg-white px-3 py-2.5 transition-colors hover:border-amber-200 hover:bg-amber-50/60"
                     >
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-500/15 text-brand-300">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-fuchsia-50 text-fuchsia-600">
                         <Play className="h-3 w-3 fill-current" />
                       </span>
-                      <span className="flex-1 truncate text-[11px] text-white/60 group-hover:text-white">
+                      <span className="flex-1 truncate text-[11px] text-stone-600 group-hover:text-stone-900">
                         {label}
                       </span>
-                      <ExternalLink className="h-3 w-3 text-white/25" />
+                      <ExternalLink className="h-3 w-3 text-stone-300" />
                     </a>
                   ))}
                 </div>
@@ -236,7 +240,7 @@ export default function SocialMedia() {
               href={r.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-1.5 rounded-full border border-white/10 px-4 py-2 text-[11px] font-medium text-white/45 transition-all duration-300 hover:border-white/25 hover:text-white"
+              className="group inline-flex items-center gap-1.5 rounded-full border border-stone-200 px-4 py-2 text-[11px] font-medium text-stone-500 transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700"
             >
               {r.name}
               <ExternalLink className="h-2.5 w-2.5 opacity-0 transition-opacity group-hover:opacity-60" />

@@ -97,9 +97,12 @@ frontend/src/
 
 ### Sistema de diseño
 
-- **Paleta**: `ink` (negro ciruela, base `#0B0910`), `brand` (rojo emisora `#EC2D5C`),
-  `gold` (premios `#DFA94B`). Definidos en `tailwind.config.js`.
-- **Tipografías**: `Inter` para interfaz, `font-display` (`Fraunces`) para titulares.
+- **Paleta**: `ink` (púrpura profundo para cabecera, footer y reproductor, base `#1E0B33`),
+  `brand` (fucsia de marca `#D946EF`), `gold` (ámbar de premios `#FBBF24`). Definidos en
+  `tailwind.config.js`. Las páginas de contenido usan fondos claros (`amber-50` → `white`) con
+  acentos púrpura/fucsia/ámbar.
+- **Tipografías**: **Arial** en toda la interfaz y titulares (`font-sans` y `font-display` apuntan al
+  stack `Arial, Helvetica Neue, Helvetica, sans-serif`), sin webfonts externas.
 - **Utilidades** (`index.css`): `container-page`, `surface`, `btn btn-primary|gold|outline|ghost`,
   `chip`, `field`, `card-hover`, `eyebrow`, `title-display`, `prose-noticia`, `grain`, `glow-brand`.
 - **Reglas**: usar las utilidades y tokens en lugar de colores ad-hoc; los textos sobre fondo

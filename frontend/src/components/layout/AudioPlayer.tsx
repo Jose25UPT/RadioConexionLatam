@@ -188,7 +188,7 @@ export default function AudioPlayer({ onToggleVisibility }: AudioPlayerProps) {
       {/* Barra inferior fija */}
       <div
         className={[
-          'fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-ink-950/85 backdrop-blur-2xl transition-transform duration-500 ease-smooth',
+          'fixed inset-x-0 bottom-0 z-50 border-t border-white/15 bg-gradient-to-r from-purple-950/95 via-fuchsia-900/90 to-pink-900/90 backdrop-blur-2xl transition-transform duration-500 ease-smooth',
           collapsed ? 'translate-y-full' : 'translate-y-0',
         ].join(' ')}
         style={{ bottom: 0 }}
