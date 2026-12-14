@@ -78,7 +78,7 @@ export default function NotaSidebar() {
         {notas.map((n) => (
           <article
             key={n.id}
-            className="group rounded-2xl border border-stone-100 bg-stone-50/50 p-4 transition-all duration-300 hover:border-amber-200 hover:bg-amber-50/40"
+            className="group relative rounded-2xl border border-stone-100 bg-white/70 p-4 transition-all duration-300 hover:border-amber-200 hover:bg-amber-50/50 hover:shadow-[0_14px_30px_-24px_rgba(146,64,14,0.5)]"
           >
             <div
               className="line-clamp-4 text-[12.5px] leading-relaxed text-stone-600 transition-colors group-hover:text-stone-800"

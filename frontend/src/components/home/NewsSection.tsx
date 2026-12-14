@@ -174,12 +174,12 @@ export default function NewsSection() {
           </Link>
         </div>
 
-        <div className="mt-10 grid items-start gap-10 lg:grid-cols-[1.9fr_1fr]">
+        <div className="mt-10 grid items-start gap-10 lg:grid-cols-[1.75fr_1fr]">
           {/* Carrusel */}
           <div className="min-w-0">
             {loading ? (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {Array.from({ length: 3 }, (_, i) => (
+              <div className="grid gap-5 sm:grid-cols-2">
+                {Array.from({ length: 2 }, (_, i) => (
                   <div key={i} className="space-y-3">
                     <Skeleton tone="light" className="aspect-[16/10] w-full" />
                     <Skeleton tone="light" className="h-4 w-4/5" rounded="rounded-full" />
@@ -212,11 +212,7 @@ export default function NewsSection() {
                         key={n.id}
                         className={[
                           'flex-none px-2.5',
-                          noticias.length === 1
-                            ? 'w-full'
-                            : noticias.length === 2
-                              ? 'w-full sm:w-1/2'
-                              : 'w-full sm:w-1/2 lg:w-1/3',
+                          noticias.length === 1 ? 'w-full' : 'w-full sm:w-1/2',
                         ].join(' ')}
                       >
                         <article
@@ -226,7 +222,7 @@ export default function NewsSection() {
                           onKeyDown={(e) => {
                             if (e.key === 'Enter') openNoticia(n);
                           }}
-                          className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white transition-all duration-500 ease-smooth hover:-translate-y-1 hover:border-amber-200 hover:shadow-[0_28px_60px_-32px_rgba(146,64,14,0.28)]"
+                          className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-stone-200/80 bg-white shadow-[0_14px_40px_-34px_rgba(120,53,15,0.45)] transition-all duration-500 ease-smooth hover:-translate-y-1 hover:border-amber-200 hover:shadow-[0_28px_60px_-32px_rgba(146,64,14,0.32)]"
                         >
                           <div className="relative aspect-[16/10] overflow-hidden">
                             <img
@@ -255,8 +251,8 @@ export default function NewsSection() {
                             </div>
                           </div>
 
-                          <div className="flex flex-1 flex-col p-5">
-                            <h3 className="line-clamp-3 font-display text-[17px] font-semibold leading-snug text-stone-900 transition-colors duration-300 group-hover:text-fuchsia-700">
+                          <div className="flex flex-1 flex-col p-5 sm:p-6">
+                            <h3 className="line-clamp-3 font-display text-[18px] font-bold leading-snug tracking-tight text-stone-900 transition-colors duration-300 group-hover:text-fuchsia-700">
                               {n.titulo}
                             </h3>
                             {n.resumen ? (
@@ -314,7 +310,7 @@ export default function NewsSection() {
 
           {/* Notas de la redacción */}
           <aside className="lg:sticky lg:top-28">
-            <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-[0_20px_50px_-40px_rgba(120,53,15,0.35)] sm:p-6">
+            <div className="rounded-[26px] border border-stone-200/80 bg-gradient-to-b from-white to-amber-50/40 p-5 shadow-[0_24px_55px_-42px_rgba(120,53,15,0.4)] sm:p-6">
               <NotaSidebar />
             </div>
           </aside>

@@ -4,6 +4,7 @@ import { NEWSLETTER_PHRASES } from '../../data/creator';
 import { PHOTOS } from '../../lib/images';
 import { requestPlay } from '../../lib/socials';
 import LiveDot from '../ui/LiveDot';
+import Equalizer from '../ui/Equalizer';
 
 function useTypewriter(active: boolean) {
   const [text, setText] = useState('');
@@ -63,7 +64,8 @@ export default function Newsletter() {
   return (
     <section className="bg-gradient-to-b from-amber-50/60 to-ink-100/60 pb-16 pt-2 sm:pb-20">
       <div className="container-page">
-        <div className="relative isolate overflow-hidden rounded-[28px] border border-white/10 bg-ink-950 text-white">
+        <div className="rounded-[32px] bg-gradient-to-br from-fuchsia-400/50 via-white/15 to-gold-300/45 p-px shadow-[0_42px_95px_-58px_rgba(74,4,78,0.85)]">
+          <div className="relative isolate overflow-hidden rounded-[31px] bg-ink-950 text-white">
           <img
             src={PHOTOS.newsletter}
             alt=""
@@ -72,6 +74,8 @@ export default function Newsletter() {
             className="absolute inset-0 h-full w-full object-cover opacity-35"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-purple-950 via-ink-950/85 to-fuchsia-950/45" />
+          <div className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full border border-white/10" />
+          <div className="pointer-events-none absolute -right-8 top-1/2 hidden h-56 w-56 -translate-y-1/2 rounded-full border border-fuchsia-300/10 lg:block" />
           <div className="grain pointer-events-none absolute inset-0" />
 
           <div className="relative grid gap-10 p-8 sm:p-12 lg:grid-cols-[1.25fr_0.75fr] lg:items-center">
@@ -122,6 +126,7 @@ export default function Newsletter() {
               <p className="mt-2 text-[13px] leading-relaxed text-white/50">
                 Radio, música y la mejor selección de openings, 24 horas.
               </p>
+              <Equalizer bars={14} className="mt-5 h-7 opacity-80" />
               <button
                 type="button"
                 onClick={requestPlay}
@@ -131,6 +136,7 @@ export default function Newsletter() {
                 Escuchar ahora
               </button>
             </div>
+          </div>
           </div>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { BookOpen, Headphones, Keyboard, Mic, Palette, PersonStanding } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Headphones, Keyboard, Mic, Palette, PersonStanding } from 'lucide-react';
 import { BUDGETS, PICKS, type Pick } from '../../data/creator';
 import SectionHeading from '../ui/SectionHeading';
 import Chip from '../ui/Chip';
@@ -21,9 +21,19 @@ export default function Recommendations() {
     return range.level === 0 ? PICKS : PICKS.filter((p) => p.level === range.level);
   }, [budget]);
 
+  const gridClass =
+    items.length === 1
+      ? 'mx-auto max-w-xl sm:grid-cols-1'
+      : items.length === 2
+        ? 'mx-auto max-w-4xl sm:grid-cols-2'
+        : 'sm:grid-cols-2 lg:grid-cols-3';
+
   return (
-    <section className="bg-gradient-to-b from-amber-50 via-amber-50/80 to-white py-16 sm:py-24">
-      <div className="container-page">
+    <section className="relative overflow-hidden bg-gradient-to-b from-amber-50 via-amber-50/80 to-white py-16 sm:py-24">
+      <div className="pointer-events-none absolute -left-24 top-20 h-72 w-72 rounded-full bg-amber-200/35 blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 bottom-16 h-72 w-72 rounded-full bg-fuchsia-200/20 blur-3xl" />
+
+      <div className="container-page relative">
         <SectionHeading
           eyebrow="Guías de compra"
           title={
@@ -34,48 +44,70 @@ export default function Recommendations() {
           description="Sin afiliados ni patrocinios. Solo lo que vale la pena en cada rango."
         />
 
-        <div className="mt-8 flex flex-wrap items-center gap-2">
-          {BUDGETS.map((b) => (
-            <Chip key={b.id} tone="light" active={budget === b.id} onClick={() => setBudget(b.id)}>
-              {b.label}
-            </Chip>
-          ))}
-          <span className="ml-auto text-[11px] text-stone-400">
+        <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-amber-200/70 bg-white/70 p-2 backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {BUDGETS.map((b) => (
+              <Chip key={b.id} tone="light" active={budget === b.id} onClick={() => setBudget(b.id)}>
+                {b.label}
+              </Chip>
+            ))}
+          </div>
+          <span className="px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-stone-400">
             {items.length} {items.length === 1 ? 'guía' : 'guías'}
           </span>
         </div>
 
-        <div key={budget} className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div key={budget} className={`mt-6 grid gap-4 ${gridClass}`}>
           {items.map((p, i) => {
             const Icon = ICONS[p.icon];
             return (
               <article
                 key={p.id}
                 style={{ animationDelay: `${i * 45}ms` }}
-                className="group animate-fade-up rounded-2xl border border-amber-100 bg-white p-6 transition-all duration-300 ease-smooth hover:-translate-y-1 hover:border-amber-300 hover:shadow-[0_26px_55px_-38px_rgba(146,64,14,0.55)]"
+                className="group relative animate-fade-up overflow-hidden rounded-2xl border border-amber-100 bg-gradient-to-br from-white via-white to-amber-50/60 p-6 transition-all duration-300 ease-smooth hover:-translate-y-1 hover:border-amber-300 hover:shadow-[0_28px_58px_-36px_rgba(146,64,14,0.55)]"
               >
-                <div className="flex items-start justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600 transition-colors group-hover:bg-amber-100">
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-5 top-4 font-display text-[44px] font-bold leading-none tracking-tight text-amber-100/80 transition-colors duration-300 group-hover:text-amber-200/80"
+                >
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+
+                <div className="relative flex items-start justify-between gap-4">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 via-amber-50 to-white text-amber-600 ring-1 ring-amber-200/70 transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105">
                     <Icon className="h-5 w-5" />
                   </span>
-                  <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-stone-400">
+                  <span className="rounded-full border border-stone-200 bg-white/80 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-stone-500 backdrop-blur">
                     {p.tag}
                   </span>
                 </div>
 
-                <h3 className="mt-5 font-display text-[15px] font-bold leading-snug tracking-tight text-stone-900">
+                <h3 className="relative mt-5 font-display text-[17px] font-bold leading-snug tracking-tight text-stone-900">
                   {p.name}
                 </h3>
-                <p className="mt-2 text-[13px] leading-relaxed text-stone-500">{p.note}</p>
+                <p className="relative mt-2 text-[13px] leading-relaxed text-stone-500">{p.note}</p>
+
+                <div className="relative mt-5 flex items-center justify-between border-t border-stone-100 pt-4">
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-700/70">
+                    Guía de compra
+                  </span>
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full border border-stone-200 text-stone-300 transition-all duration-300 group-hover:border-amber-300 group-hover:bg-amber-50 group-hover:text-amber-700">
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </span>
+                </div>
               </article>
             );
           })}
         </div>
 
         {items.length === 0 && (
-          <p className="mt-12 text-center text-sm text-stone-400">
+          <div className="mt-8 rounded-2xl border border-dashed border-amber-200 bg-white/60 px-6 py-12 text-center text-sm text-stone-400">
             Nada por aquí. Prueba otro rango.
-          </p>
+          </div>
         )}
       </div>
     </section>
