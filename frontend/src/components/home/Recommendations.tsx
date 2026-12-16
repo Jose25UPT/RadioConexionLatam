@@ -35,6 +35,7 @@ export default function Recommendations() {
 
       <div className="container-page relative">
         <SectionHeading
+          index="03"
           eyebrow="Guías de compra"
           title={
             <>
@@ -64,40 +65,52 @@ export default function Recommendations() {
               <article
                 key={p.id}
                 style={{ animationDelay: `${i * 45}ms` }}
-                className="group relative animate-fade-up overflow-hidden rounded-2xl border border-amber-100 bg-gradient-to-br from-white via-white to-amber-50/60 p-6 transition-all duration-300 ease-smooth hover:-translate-y-1 hover:border-amber-300 hover:shadow-[0_28px_58px_-36px_rgba(146,64,14,0.55)]"
+                className="group relative animate-fade-up overflow-hidden rounded-3xl border border-amber-100 bg-gradient-to-br from-white via-white to-amber-50/70 transition-all duration-500 ease-smooth hover:-translate-y-1.5 hover:border-amber-300 hover:shadow-[0_36px_70px_-40px_rgba(146,64,14,0.55)]"
               >
                 <span
                   aria-hidden="true"
-                  className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                  className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400"
                 />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute right-5 top-4 font-display text-[44px] font-bold leading-none tracking-tight text-amber-100/80 transition-colors duration-300 group-hover:text-amber-200/80"
-                >
-                  {String(i + 1).padStart(2, '0')}
-                </span>
 
-                <div className="relative flex items-start justify-between gap-4">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 via-amber-50 to-white text-amber-600 ring-1 ring-amber-200/70 transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <span className="rounded-full border border-stone-200 bg-white/80 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-stone-500 backdrop-blur">
-                    {p.tag}
-                  </span>
-                </div>
+                <div className="relative p-6">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 via-amber-50 to-white text-amber-600 ring-1 ring-amber-200/70 transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105">
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span className="font-display text-[11px] font-bold tabular-nums tracking-[0.18em] text-amber-600/60">
+                        /{String(i + 1).padStart(2, '0')}
+                      </span>
+                    </div>
+                    <span className="rounded-full border border-stone-200 bg-white/90 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-stone-500 backdrop-blur">
+                      {p.tag}
+                    </span>
+                  </div>
 
-                <h3 className="relative mt-5 font-display text-[17px] font-bold leading-snug tracking-tight text-stone-900">
-                  {p.name}
-                </h3>
-                <p className="relative mt-2 text-[13px] leading-relaxed text-stone-500">{p.note}</p>
+                  <h3 className="relative mt-6 font-display text-[18px] font-bold leading-snug tracking-tight text-stone-900">
+                    {p.name}
+                  </h3>
+                  <p className="relative mt-2 text-[13px] leading-relaxed text-stone-500">{p.note}</p>
 
-                <div className="relative mt-5 flex items-center justify-between border-t border-stone-100 pt-4">
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-700/70">
-                    Guía de compra
-                  </span>
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full border border-stone-200 text-stone-300 transition-all duration-300 group-hover:border-amber-300 group-hover:bg-amber-50 group-hover:text-amber-700">
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </span>
+                  <div className="relative mt-6 flex items-center justify-between border-t border-stone-100 pt-4">
+                    <div className="flex items-center gap-1.5" aria-hidden="true">
+                      {Array.from({ length: 4 }, (_, d) => (
+                        <span
+                          key={d}
+                          className={[
+                            'h-1.5 rounded-full transition-all duration-300',
+                            d < p.level ? 'w-5 bg-amber-400' : 'w-1.5 bg-stone-200',
+                          ].join(' ')}
+                        />
+                      ))}
+                      <span className="ml-2 text-[9px] font-semibold uppercase tracking-[0.14em] text-amber-700/70">
+                        Nivel {p.level}
+                      </span>
+                    </div>
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full border border-stone-200 text-stone-300 transition-all duration-300 group-hover:border-amber-300 group-hover:bg-amber-50 group-hover:text-amber-700">
+                      <ArrowUpRight className="h-4 w-4" />
+                    </span>
+                  </div>
                 </div>
               </article>
             );

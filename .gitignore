@@ -52,3 +52,6 @@ Thumbs.db
 *.swp
 *.swo
 CLAUDE.md
+
+# Imagenes fuente recuperadas (no se versionan)
+imagesrcl/

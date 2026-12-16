@@ -1,4 +1,5 @@
 import Hero from '../components/home/Hero';
+import NewsTicker from '../components/home/NewsTicker';
 import VideoLibrary from '../components/home/VideoLibrary';
 import WrittenAnalyses from '../components/home/WrittenAnalyses';
 import Recommendations from '../components/home/Recommendations';
@@ -11,6 +12,7 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <NewsTicker />
       <VideoLibrary />
       <WrittenAnalyses />
       <Recommendations />

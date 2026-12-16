@@ -9,6 +9,7 @@ interface SectionHeadingProps {
   tone?: 'dark' | 'light';
   className?: string;
   id?: string;
+  index?: string;
 }
 
 /** Encabezado de sección consistente en todo el sitio. */
@@ -21,6 +22,7 @@ export default function SectionHeading({
   tone = 'light',
   className = '',
   id,
+  index,
 }: SectionHeadingProps) {
   const centered = align === 'center';
   const dark = tone === 'dark';
@@ -38,6 +40,16 @@ export default function SectionHeading({
       <div className="max-w-2xl">
         {eyebrow ? (
           <div className={['mb-4 flex items-center gap-3', centered ? 'justify-center' : ''].join(' ')}>
+            {index ? (
+              <span
+                className={[
+                  'font-display text-[11px] font-bold tabular-nums tracking-[0.18em]',
+                  dark ? 'text-gold-300/80' : 'text-amber-600/80',
+                ].join(' ')}
+              >
+                {index}
+              </span>
+            ) : null}
             <span
               className={[
                 'h-px w-8 bg-gradient-to-r to-transparent',

@@ -215,7 +215,6 @@ export default function NewsDetailModern() {
   const [relacionadas, setRelacionadas] = useState<NoticiaTipo[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [progress, setProgress] = useState(0);
   const bodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -279,25 +278,6 @@ export default function NewsDetailModern() {
   useEffect(() => {
     if (!noticia?.id) return;
     fetch(`/api/noticias/${noticia.id}/vista`, { method: 'POST' }).catch(() => {});
-  }, [noticia?.id]);
-
-  // Progreso de lectura
-  useEffect(() => {
-    const onScroll = () => {
-      const el = bodyRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const total = rect.height - window.innerHeight;
-      const done = Math.min(Math.max(-rect.top, 0), Math.max(total, 1));
-      setProgress(total > 0 ? (done / total) * 100 : 0);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
   }, [noticia?.id]);
 
   // Artículos del mismo autor
@@ -447,17 +427,11 @@ export default function NewsDetailModern() {
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       </Helmet>
 
-      {/* Progreso de lectura */}
-      <div className="fixed inset-x-0 top-0 z-[60] h-[2px] bg-transparent">
-        <div
-          className="h-full bg-gradient-to-r from-brand-500 via-brand-400 to-gold-300 transition-[width] duration-150"
-          style={{ width: `${progress}%` }}
-        />
-      </div>
+      {/* Progreso de lectura (global en ScrollProgress) */}
 
       {/* Hero */}
       <section className="relative flex min-h-[68vh] items-end overflow-hidden pb-12 pt-32">
-        <div className="absolute inset-0 -z-10">
+        <div className="absolute inset-0">
           <img
             src={mediaUrl(noticia.imagen)}
             alt={noticia.titulo}

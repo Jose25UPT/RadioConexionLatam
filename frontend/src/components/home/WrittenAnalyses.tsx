@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CalendarDays, Clock, Play } from 'lucide-react';
+import { ArrowRight, CalendarDays, Clock } from 'lucide-react';
 import { useNoticias } from '../../lib/useNoticias';
 import { formatFecha, mediaUrl, slugify, truncateWords } from '../../lib/format';
 import { PHOTOS } from '../../lib/images';
@@ -32,6 +32,7 @@ export default function WrittenAnalyses() {
       <div className="container-page relative">
         <SectionHeading
           tone="dark"
+          index="02"
           eyebrow="Análisis escritos"
           title={
             <>
@@ -43,8 +44,8 @@ export default function WrittenAnalyses() {
 
         <div className="mt-12 grid gap-10 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14">
           {/* Pieza fija */}
-          <div className="lg:sticky lg:top-24 lg:self-start">
-            <div className="rounded-[26px] bg-gradient-to-br from-white/15 via-fuchsia-400/20 to-gold-300/15 p-px shadow-[0_50px_110px_-55px_rgba(0,0,0,0.95)]">
+          <div className="relative lg:sticky lg:top-24 lg:self-start">
+            <div className="relative rounded-[26px] bg-gradient-to-br from-white/15 via-fuchsia-400/20 to-gold-300/15 p-px shadow-[0_50px_110px_-55px_rgba(0,0,0,0.95)]">
               <div className="overflow-hidden rounded-[25px] bg-ink-950/85 backdrop-blur-md">
                 <Link to={currentHref} className="group relative block aspect-video overflow-hidden bg-ink-900">
                   <img
@@ -54,12 +55,9 @@ export default function WrittenAnalyses() {
                     className="h-full w-full object-cover transition-transform duration-700 ease-smooth group-hover:scale-[1.03]"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                  <div className="sheen absolute inset-0" />
 
-                  <span className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-ink-950 shadow-xl transition-transform duration-300 group-hover:scale-105">
-                    <Play className="ml-0.5 h-5 w-5 fill-current" />
-                  </span>
-
-                  <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-black/40 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-white/85 backdrop-blur">
+                  <span className="absolute left-4 top-4 rounded-full border border-gold-300/30 bg-gold-400/15 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-gold-200 backdrop-blur">
                     {current?.categoria}
                   </span>
 
@@ -76,19 +74,46 @@ export default function WrittenAnalyses() {
                 </Link>
 
                 <div className="p-6 sm:p-7">
-                  <h3 className="font-display text-xl font-bold leading-snug tracking-tight text-white">
+                  <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-300/80">
+                    <span className="h-px w-6 bg-gold-300/50" />
+                    Análisis de la semana
+                  </p>
+                  <h3 className="mt-3 font-display text-[22px] font-bold leading-[1.15] tracking-tight text-white sm:text-2xl">
                     {current?.titulo}
                   </h3>
-                  <p className="mt-2.5 line-clamp-2 text-[13px] leading-relaxed text-white/50">
-                    {truncateWords(current?.resumen, 24)}
+                  <p className="mt-3 line-clamp-3 text-[13px] leading-relaxed text-white/50">
+                    {truncateWords(current?.resumen, 32)}
                   </p>
+
+                  <div className="mt-5 flex items-center gap-2.5">
+                    {current?.autor_info?.avatar ? (
+                      <img
+                        src={mediaUrl(current.autor_info.avatar)}
+                        alt={current.autor_info.nombre || ''}
+                        className="h-7 w-7 rounded-full object-cover ring-1 ring-white/15"
+                      />
+                    ) : (
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-fuchsia-500 to-purple-700 text-[10px] font-bold text-white">
+                        {(current?.autor_info?.nombre || 'R').slice(0, 1).toUpperCase()}
+                      </span>
+                    )}
+                    <div className="min-w-0">
+                      <p className="truncate text-[11px] font-semibold text-white/80">
+                        {current?.autor_info?.nombre || 'Redacción RCL'}
+                      </p>
+                      <p className="text-[10px] uppercase tracking-[0.12em] text-white/30">
+                        {formatFecha(current?.fecha)} · {Math.max(1, current?.tiempo_lectura ?? 1)} min de lectura
+                      </p>
+                    </div>
+                  </div>
 
                   <div className="mt-6 flex items-center justify-between gap-4 border-t border-white/10 pt-4">
                     <Link
                       to={currentHref}
-                      className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-gold-300 transition-colors hover:text-gold-200"
+                      className="group/cta inline-flex items-center gap-2 rounded-full bg-gold-300 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-ink-950 transition-all duration-300 hover:bg-gold-200"
                     >
-                      Leer el análisis <ArrowRight className="h-3.5 w-3.5" />
+                      Leer completo
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/cta:translate-x-0.5" />
                     </Link>
                     <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/30">
                       {String(active + 1).padStart(2, '0')} / {String(analyses.length).padStart(2, '0')}

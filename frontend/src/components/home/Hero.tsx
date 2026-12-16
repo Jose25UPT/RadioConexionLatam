@@ -101,10 +101,6 @@ export default function Hero() {
                       <Equalizer bars={4} className="h-2.5" />
                       Vista previa
                     </span>
-
-                    <span className="absolute inset-x-4 bottom-4 line-clamp-1 text-[12px] font-semibold text-white/90">
-                      {latest.titulo}
-                    </span>
                   </>
                 ) : (
                   <div className="relative h-full w-full">

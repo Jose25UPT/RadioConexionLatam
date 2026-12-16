@@ -14,7 +14,7 @@ const EXPLORAR = [
 
 export default function Footer() {
   return (
-    <footer className="relative border-t border-white/[0.07] bg-ink-950">
+    <footer className="relative border-t border-white/[0.07] bg-ink-950 pb-[76px]">
       <div className="absolute inset-x-0 top-0 h-px bg-brand-line" />
       <div className="pointer-events-none absolute -bottom-24 right-0 h-72 w-72 glow-brand opacity-40 blur-2xl" />
 

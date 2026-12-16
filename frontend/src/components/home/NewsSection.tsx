@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Globe, Newspaper, User } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Clock, Globe, Newspaper, User } from 'lucide-react';
 import { fetchJson } from '../../lib/api';
 import { formatFecha, mediaUrl, slugify } from '../../lib/format';
 import type { Noticia } from '../../types/Noticia';
@@ -121,6 +121,7 @@ export default function NewsSection() {
 
       <div className="container-page relative">
         <SectionHeading
+          index="04"
           eyebrow="Actualidad"
           title={
             <>
@@ -222,7 +223,7 @@ export default function NewsSection() {
                           onKeyDown={(e) => {
                             if (e.key === 'Enter') openNoticia(n);
                           }}
-                          className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-stone-200/80 bg-white shadow-[0_14px_40px_-34px_rgba(120,53,15,0.45)] transition-all duration-500 ease-smooth hover:-translate-y-1 hover:border-amber-200 hover:shadow-[0_28px_60px_-32px_rgba(146,64,14,0.32)]"
+                          className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-[22px] border border-stone-200/80 bg-white shadow-[0_18px_50px_-40px_rgba(120,53,15,0.55)] transition-all duration-500 ease-smooth hover:-translate-y-1.5 hover:border-amber-200 hover:shadow-[0_36px_70px_-34px_rgba(146,64,14,0.38)]"
                         >
                           <div className="relative aspect-[16/10] overflow-hidden">
                             <img
@@ -231,10 +232,12 @@ export default function NewsSection() {
                               loading="lazy"
                               className="h-full w-full object-cover transition-transform duration-700 ease-smooth group-hover:scale-[1.06]"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-transparent" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/5 to-transparent" />
+                            <div className="sheen absolute inset-0" />
 
                             {n.categoria ? (
-                              <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-label text-stone-700 backdrop-blur">
+                              <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[9px] font-bold uppercase tracking-label text-stone-700 shadow-sm backdrop-blur">
+                                <span className="h-1 w-1 rounded-full bg-fuchsia-500" />
                                 {n.categoria}
                               </span>
                             ) : null}
@@ -245,14 +248,20 @@ export default function NewsSection() {
                               </span>
                             ) : null}
 
-                            <div className="absolute inset-x-3 bottom-3 flex items-center gap-2 text-[10px] font-medium text-white/85">
-                              <CalendarDays className="h-3 w-3" />
-                              {formatFecha(n.fecha)}
+                            <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 text-[10px] font-medium text-white/85">
+                              <span className="inline-flex items-center gap-1.5">
+                                <CalendarDays className="h-3 w-3" />
+                                {formatFecha(n.fecha)}
+                              </span>
+                              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/30 px-2 py-0.5 backdrop-blur">
+                                <Clock className="h-2.5 w-2.5" />
+                                {Math.max(1, n.tiempo_lectura ?? 2)} min
+                              </span>
                             </div>
                           </div>
 
                           <div className="flex flex-1 flex-col p-5 sm:p-6">
-                            <h3 className="line-clamp-3 font-display text-[18px] font-bold leading-snug tracking-tight text-stone-900 transition-colors duration-300 group-hover:text-fuchsia-700">
+                            <h3 className="line-clamp-3 font-display text-[19px] font-bold leading-[1.2] tracking-tight text-stone-900 transition-colors duration-300 group-hover:text-fuchsia-700">
                               {n.titulo}
                             </h3>
                             {n.resumen ? (
@@ -278,8 +287,9 @@ export default function NewsSection() {
                                   {n.autor_info?.nombre || 'Redacción'}
                                 </span>
                               </div>
-                              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-stone-200 text-stone-400 transition-all duration-300 group-hover:border-fuchsia-300 group-hover:text-fuchsia-600">
-                                <ArrowUpRight className="h-3.5 w-3.5" />
+                              <span className="inline-flex shrink-0 items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-stone-400 transition-colors duration-300 group-hover:text-fuchsia-700">
+                                Leer
+                                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                               </span>
                             </div>
                           </div>

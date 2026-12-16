@@ -68,6 +68,7 @@ export default function SocialMedia() {
       <div className="container-page relative">
         <SectionHeading
           align="center"
+          index="05"
           eyebrow="Comunidad"
           title={
             <>

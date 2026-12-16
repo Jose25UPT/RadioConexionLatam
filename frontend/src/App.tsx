@@ -6,6 +6,7 @@ import Footer from './components/layout/Footer';
 import AudioPlayer from './components/layout/AudioPlayer';
 import SocialFloating from './components/layout/SocialFloating';
 import ScrollToTop from './components/layout/ScrollToTop';
+import ScrollProgress from './components/layout/ScrollProgress';
 
 import Home from './pages/Home';
 
@@ -41,6 +42,7 @@ interface ShellProps {
 function Shell({ children, isMenuOpen, setIsMenuOpen }: ShellProps) {
   return (
     <div className="flex min-h-screen flex-col bg-white">
+      <ScrollProgress />
       <Header isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
       <main className="flex-1">{children}</main>
       <Footer />

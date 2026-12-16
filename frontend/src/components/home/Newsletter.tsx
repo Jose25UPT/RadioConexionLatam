@@ -83,8 +83,8 @@ export default function Newsletter() {
               <p className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-fuchsia-200">
                 <Mail className="h-3.5 w-3.5" /> Boletín
               </p>
-              <h2 className="mt-4 font-display text-3xl font-bold leading-[1.08] tracking-tight text-white sm:text-4xl">
-                Una vez por semana. <span className="text-gold-300">Sin relleno.</span>
+              <h2 className="mt-4 font-display text-3xl font-bold leading-[1.08] tracking-tight text-white sm:text-4xl lg:text-[42px]">
+                Una vez por semana. <span className="block text-gold-300 sm:inline">Sin relleno.</span>
               </h2>
               <p className="mt-3 max-w-md text-sm leading-relaxed text-white/55">
                 Estrenos, reseñas y lo que vale la pena. Se lee en dos minutos.
@@ -116,6 +116,17 @@ export default function Newsletter() {
                   </button>
                 </form>
               )}
+
+              {!sent ? (
+                <ul className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35">
+                  {['1 correo por semana', 'Sin spam', 'Baja cuando quieras'].map((item) => (
+                    <li key={item} className="inline-flex items-center gap-1.5">
+                      <Check className="h-3 w-3 text-fuchsia-300/80" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </div>
 
             <div className="border-t border-white/10 pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">

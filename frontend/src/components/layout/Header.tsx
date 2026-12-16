@@ -96,7 +96,7 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: HeaderProps) {
   return (
     <header className="sticky top-0 z-50">
       {/* Barra superior de emisora */}
-      <div className="hidden border-b border-white/10 bg-purple-950/95 backdrop-blur-xl md:block">
+      <div className="hidden border-b border-white/[0.06] bg-[#150826]/95 backdrop-blur-xl md:block">
         <div className="container-page flex h-9 items-center justify-between">
           <div className="flex items-center gap-4">
             <LiveDot label="En vivo" size="sm" />
@@ -126,10 +126,11 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: HeaderProps) {
       {/* Barra principal */}
       <div
         className={[
-          'border-b bg-gradient-to-r from-purple-800 via-fuchsia-700 to-pink-600 transition-all duration-500 ease-smooth',
-          scrolled ? 'border-white/10 shadow-[0_20px_50px_-40px_rgba(0,0,0,1)]' : 'border-white/[0.04]',
+          'relative border-b bg-ink-950/95 backdrop-blur-xl transition-all duration-500 ease-smooth',
+          scrolled ? 'border-white/10 shadow-[0_24px_60px_-32px_rgba(0,0,0,0.95)]' : 'border-white/[0.05]',
         ].join(' ')}
       >
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-brand-line" />
         <div className="container-page flex items-center justify-between gap-6">
           <div className={['flex items-center gap-3 transition-all duration-500', scrolled ? 'py-2.5' : 'py-4'].join(' ')}>
             <button
@@ -168,8 +169,10 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: HeaderProps) {
                   key={item.label}
                   to={item.to}
                   className={[
-                    'relative rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors duration-200',
-                    active ? 'text-white' : 'text-white/55 hover:text-white',
+                    'relative rounded-full px-3.5 py-2 text-[13px] font-medium transition-all duration-200',
+                    active
+                      ? 'bg-white/[0.07] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+                      : 'text-white/55 hover:bg-white/[0.04] hover:text-white',
                   ].join(' ')}
                 >
                   {item.label}
