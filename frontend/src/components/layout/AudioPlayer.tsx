@@ -31,29 +31,9 @@ export default function AudioPlayer({ onToggleVisibility }: AudioPlayerProps) {
   const [currentShow, setCurrentShow] = useState('Conexión Musical en Vivo');
   const [currentSong, setCurrentSong] = useState('Siempre conectados');
   const [shareCopied, setShareCopied] = useState(false);
-  const [isHiddenByScroll, setIsHiddenByScroll] = useState(false);
   const [manualCollapsed, setManualCollapsed] = useState(false);
-  const lastScroll = useRef<number>(0);
 
   const metadataUrl: string | null = null;
-
-  // Ocultar/mostrar la barra según la dirección del scroll
-  useEffect(() => {
-    const handleScroll = () => {
-      const current = window.scrollY;
-      const delta = current - lastScroll.current;
-      if (Math.abs(delta) > 10) {
-        if (delta > 0) {
-          setIsHiddenByScroll(true);
-        } else {
-          setIsHiddenByScroll(false);
-        }
-        lastScroll.current = current;
-      }
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   const syncPlayingState = () => {
     if (globalAudio) {
@@ -85,7 +65,7 @@ export default function AudioPlayer({ onToggleVisibility }: AudioPlayerProps) {
   // Padding inferior global según visibilidad efectiva
   useEffect(() => {
     const body = document.body;
-    const visible = !isHiddenByScroll && !manualCollapsed && !isExpanded;
+    const visible = !manualCollapsed && !isExpanded;
     if (visible) {
       body.classList.add('player-visible');
     } else {
@@ -94,7 +74,7 @@ export default function AudioPlayer({ onToggleVisibility }: AudioPlayerProps) {
     return () => {
       body.classList.remove('player-visible');
     };
-  }, [isHiddenByScroll, manualCollapsed, isExpanded]);
+  }, [manualCollapsed, isExpanded]);
 
   useEffect(() => {
     syncPlayingState();
@@ -170,7 +150,7 @@ export default function AudioPlayer({ onToggleVisibility }: AudioPlayerProps) {
     }
   };
 
-  const collapsed = isHiddenByScroll || manualCollapsed;
+  const collapsed = manualCollapsed;
   const closeExpanded = () => setIsExpanded(false);
   const openExpanded = () => setIsExpanded(true);
   const collapseBar = () => {
@@ -179,7 +159,6 @@ export default function AudioPlayer({ onToggleVisibility }: AudioPlayerProps) {
   };
   const restoreBar = () => {
     setManualCollapsed(false);
-    setIsHiddenByScroll(false);
     onToggleVisibility?.();
   };
 

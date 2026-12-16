@@ -2,12 +2,12 @@ import Hero from '../components/home/Hero';
 import NewsTicker from '../components/home/NewsTicker';
 import VideoLibrary from '../components/home/VideoLibrary';
 import WrittenAnalyses from '../components/home/WrittenAnalyses';
-import Recommendations from '../components/home/Recommendations';
+import TopRanking from '../components/home/TopRanking';
 import NewsSection from '../components/home/NewsSection';
 import Newsletter from '../components/home/Newsletter';
 import SocialMedia from '../components/home/SocialMedia';
 
-/** Portada: video, biblioteca, análisis, guías, noticias y comunidad. */
+/** Portada: video, biblioteca, análisis, ranking, noticias y comunidad. */
 export default function Home() {
   return (
     <>
@@ -15,7 +15,7 @@ export default function Home() {
       <NewsTicker />
       <VideoLibrary />
       <WrittenAnalyses />
-      <Recommendations />
+      <TopRanking />
       <NewsSection />
       <Newsletter />
       <SocialMedia />
