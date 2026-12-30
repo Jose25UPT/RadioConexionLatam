@@ -835,9 +835,14 @@ struct HistorialQuery {
 
 async fn obtener_historial_noticia(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Path(noticia_id): Path<i32>,
     Query(params): Query<HistorialQuery>,
 ) -> ApiResult<Json<Vec<Value>>> {
+    // Incluye texto de borradores: solo para el panel.
+    let user = require_user(&state, &headers).await?;
+    require_roles(&user, &["admin", "editor", "internacional"])?;
+
     let limite = params.limite.unwrap_or(50).clamp(0, 500);
     let offset = params.offset.unwrap_or(0).max(0);
 

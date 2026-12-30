@@ -879,4 +879,4 @@ REVOKE USAGE ON SCHEMA public FROM PUBLIC;
 
 -- 03. Extensiones extras si faltan (de bd-2.sql)
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-CREATE EXTENSION IF NOT EXISTS "pg_trgm";
+CREATE EXTENSION IF NOT EXISTS "pg_trgm" WITH SCHEMA public;

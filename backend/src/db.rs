@@ -42,6 +42,7 @@ pub async fn bootstrap(pg: &PgPool, cfg: &Config) -> Result<(), sqlx::Error> {
         r#"ALTER TABLE noticias ADD COLUMN IF NOT EXISTS audio_titulo TEXT"#,
         r#"ALTER TABLE noticias ADD COLUMN IF NOT EXISTS permite_anonimos BOOLEAN DEFAULT TRUE"#,
         r#"ALTER TABLE noticias ADD COLUMN IF NOT EXISTS articulos_relacionados JSONB DEFAULT '[]'::jsonb"#,
+        r#"ALTER TABLE noticias ADD COLUMN IF NOT EXISTS tags JSONB DEFAULT '[]'::jsonb"#,
         r#"ALTER TABLE noticias ADD COLUMN IF NOT EXISTS destacado TEXT"#,
         r#"ALTER TABLE noticias ADD COLUMN IF NOT EXISTS imagen_blob BYTEA"#,
         r#"ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS "experiencia_años" INTEGER DEFAULT 0"#,

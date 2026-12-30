@@ -83,7 +83,7 @@ backend/
 | `/api/admin` | Usuarios, roles y métricas |
 | `/api/uploads` | Subida, servicio y borrado de imágenes; blobs históricos |
 | `/api/timeline` | Eventos, participantes y categorías del Salón de la Fama |
-| `/api/fanschoice` | Resultados de la votación desde MariaDB |
+| `/api/fanschoice` | Resultados de la votación desde MariaDB (solo administradores) |
 
 Documentación interactiva: no se incluye Swagger/OpenAPI; los endpoints siguen el contrato
 anterior. `GET /health` responde `{"status":"ok"}`.
@@ -181,7 +181,7 @@ quieran conservar. El backup incluye `uploads.tar.gz` y el script lo extrae en
 | `/` | Público — inicio (hero, biblioteca, análisis, guías, noticias, boletín, redes) |
 | `/noticias`, `/noticia/:slug` | Público |
 | `/notas` | Público — notas de la emisora |
-| `/fans-choice-resultados`, `/salon-de-la-fama` | Público |
+| `/salon-de-la-fama` | Público |
 | `/p/<base64>/login` | Login del panel |
 | `/p/<base64>/admin`, `/p/<base64>` | ADMIN / EDITOR |
 | `/agregar`, `/categorias`, `/mi-perfil`, `/p/notas`, `/p/timeline` | Rutas protegidas |
@@ -202,5 +202,5 @@ El resto de la interfaz inicia la reproducción emitiendo el evento `rc:play`.
 - `bd/init/init_complete.sql` es un volcado único grande; los cambios posteriores se aplican
   de forma aditiva en `backend/src/db.rs` (no hay migraciones versionadas).
 - Sin tests de integración con bases de datos reales (solo pruebas unitarias del backend).
-- El chunk `editor` (CKEditor) pesa ~1,1 MB; conviene cargarlo solo en rutas de edición.
+- El chunk `editor` (CKEditor) pesa ~1,1 MB; solo se descarga en las rutas de edición del panel.
 - `fans-choice/` incluye ~27 MB de imágenes y PDFs en el repositorio.

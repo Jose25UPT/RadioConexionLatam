@@ -53,6 +53,13 @@ impl IntoResponse for AppError {
 
 impl From<sqlx::Error> for AppError {
     fn from(err: sqlx::Error) -> Self {
+        // Datos del usuario que la base rechaza: no son fallos del servidor.
+        match err.as_database_error().and_then(|e| e.code()).as_deref() {
+            Some("22001") => return Self::bad_request("Un campo supera la longitud permitida"),
+            Some("22021") => return Self::bad_request("El texto contiene caracteres no válidos"),
+            Some("23505") => return Self::conflict("Ya existe un registro con esos datos"),
+            _ => {}
+        }
         tracing::error!(error = %err, "Error de base de datos");
         Self::internal("Error interno de la base de datos")
     }
