@@ -7,6 +7,7 @@ import type { Noticia } from '../../types/Noticia';
 import NotaSidebar from './NotaSidebar';
 import SectionHeading from '../ui/SectionHeading';
 import EmptyState from '../ui/EmptyState';
+import LoadError from '../ui/LoadError';
 import Skeleton from '../ui/Skeleton';
 import Chip from '../ui/Chip';
 
@@ -19,6 +20,9 @@ export default function NewsSection() {
   const [tab, setTab] = useState<Tab>('nacional');
   const [noticias, setNoticias] = useState<Noticia[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const touchX = useRef(0);
   const [slide, setSlide] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -28,6 +32,7 @@ export default function NewsSection() {
   useEffect(() => {
     let mounted = true;
     setLoading(true);
+    setError(false);
     setSlide(0);
     const filtro =
       tab === 'nacional'
@@ -42,7 +47,10 @@ export default function NewsSection() {
           .slice(0, 9);
         setNoticias(ordenadas);
       } catch {
-        if (mounted) setNoticias([]);
+        if (mounted) {
+          setNoticias([]);
+          setError(true);
+        }
       } finally {
         if (mounted) setLoading(false);
       }
@@ -82,10 +90,11 @@ export default function NewsSection() {
 
   const resetTimer = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
-    if (noticias.length > perView) {
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (noticias.length > perView && !paused && !calm) {
       timerRef.current = setInterval(next, AUTOPLAY_MS);
     }
-  }, [next, noticias.length, perView]);
+  }, [next, noticias.length, perView, paused]);
 
   useEffect(() => {
     resetTimer();
@@ -114,7 +123,7 @@ export default function NewsSection() {
   return (
     <section
       id="noticias"
-      className="relative scroll-mt-header overflow-hidden border-t border-stone-100 bg-gradient-to-b from-ink-50/60 via-white to-amber-50/60 py-20 sm:py-24"
+      className="relative scroll-mt-header overflow-clip border-t border-stone-100 bg-gradient-to-b from-ink-50/60 via-white to-amber-50/60 py-20 sm:py-24"
     >
       <div className="pointer-events-none absolute -left-24 top-20 h-72 w-72 rounded-full bg-fuchsia-200/30 blur-3xl" />
       <div className="pointer-events-none absolute -right-24 bottom-10 h-80 w-80 rounded-full bg-amber-200/25 blur-3xl" />
@@ -188,6 +197,8 @@ export default function NewsSection() {
                   </div>
                 ))}
               </div>
+            ) : error ? (
+              <LoadError />
             ) : noticias.length === 0 ? (
               <EmptyState
                 tone="light"
@@ -202,7 +213,20 @@ export default function NewsSection() {
               />
             ) : (
               <>
-                <div className="overflow-hidden">
+                <div
+                  className="reveal touch-pan-y overflow-hidden"
+                  onMouseEnter={() => setPaused(true)}
+                  onMouseLeave={() => setPaused(false)}
+                  onFocus={() => setPaused(true)}
+                  onBlur={() => setPaused(false)}
+                  onTouchStart={(e) => {
+                    touchX.current = e.touches[0].clientX;
+                  }}
+                  onTouchEnd={(e) => {
+                    const moved = e.changedTouches[0].clientX - touchX.current;
+                    if (Math.abs(moved) > 45) (moved < 0 ? handleNext : handlePrev)();
+                  }}
+                >
                   <div
                     ref={trackRef}
                     className="flex transition-transform duration-700 ease-smooth"
@@ -236,19 +260,19 @@ export default function NewsSection() {
                             <div className="sheen absolute inset-0" />
 
                             {n.categoria ? (
-                              <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[9px] font-bold uppercase tracking-label text-stone-700 shadow-sm backdrop-blur">
+                              <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-label text-stone-700 shadow-sm backdrop-blur">
                                 <span className="h-1 w-1 rounded-full bg-fuchsia-500" />
                                 {n.categoria}
                               </span>
                             ) : null}
 
                             {tab === 'internacional' ? (
-                              <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 px-2 py-1 text-[9px] font-bold uppercase tracking-label text-white">
+                              <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 px-2 py-1 text-[10px] font-bold uppercase tracking-label text-white">
                                 <Globe className="h-2.5 w-2.5" /> Global
                               </span>
                             ) : null}
 
-                            <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 text-[10px] font-medium text-white/85">
+                            <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 text-[11px] font-medium text-white/85">
                               <span className="inline-flex items-center gap-1.5">
                                 <CalendarDays className="h-3 w-3" />
                                 {formatFecha(n.fecha)}
@@ -287,7 +311,7 @@ export default function NewsSection() {
                                   {n.autor_info?.nombre || 'Redacción'}
                                 </span>
                               </div>
-                              <span className="inline-flex shrink-0 items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-stone-400 transition-colors duration-300 group-hover:text-fuchsia-700">
+                              <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-stone-500 transition-colors duration-300 group-hover:text-fuchsia-700">
                                 Leer
                                 <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                               </span>

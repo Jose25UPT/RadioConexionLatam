@@ -25,7 +25,7 @@ export default function NewsTicker() {
       <div className="flex items-stretch">
         <div className="relative z-10 flex shrink-0 items-center gap-2 border-r border-white/10 bg-gradient-to-r from-fuchsia-700/25 to-transparent px-4 sm:px-6">
           <Flame className="h-3.5 w-3.5 text-gold-300" />
-          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-200">Última hora</span>
+          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold-200">Última hora</span>
         </div>
 
         <div className="marquee min-w-0 flex-1 py-3">
@@ -38,10 +38,10 @@ export default function NewsTicker() {
               >
                 <span className="h-1 w-1 shrink-0 rounded-full bg-fuchsia-400/70" />
                 <span className="max-w-[46ch] truncate font-medium">{n.titulo}</span>
-                <span className="hidden shrink-0 text-[10px] uppercase tracking-[0.14em] text-white/25 sm:inline">
+                <span className="hidden shrink-0 text-[11px] uppercase tracking-[0.14em] text-white/55 sm:inline">
                   {formatFecha(n.fecha)}
                 </span>
-                <ArrowUpRight className="h-3 w-3 shrink-0 text-white/25 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-gold-300" />
+                <ArrowUpRight className="h-3 w-3 shrink-0 text-white/55 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-gold-300" />
               </Link>
             ))}
           </div>
@@ -54,7 +54,7 @@ export default function NewsTicker() {
         <div className="hidden shrink-0 items-center border-l border-white/10 px-4 sm:flex">
           <Link
             to="/noticias"
-            className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/35 transition-colors hover:text-white"
+            className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/55 transition-colors hover:text-white"
           >
             Ver todo
           </Link>

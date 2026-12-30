@@ -97,7 +97,7 @@ const PanelAdministrador: React.FC = () => {
       {/* Header */}
       <header className="bg-white border-b border-stone-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
             <h1 className="text-xl sm:text-2xl font-bold text-stone-800">Panel Editorial</h1>
             <div className="flex items-center gap-2 sm:gap-3">
               <Link to={`${PANEL_BASE}/notas`}

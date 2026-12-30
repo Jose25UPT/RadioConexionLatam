@@ -12,18 +12,18 @@ export default function WrittenAnalyses() {
   const [active, setActive] = useState(0);
   const current = analyses[active] ?? analyses[0];
 
-  if (!analyses.length) return null;
+  if (analyses.length < 2) return null;
 
   const currentHref = current ? `/noticia/${current.slug || slugify(current.titulo)}` : '/noticias';
 
   return (
-    <section className="relative isolate overflow-hidden bg-ink-950 py-16 text-white sm:py-24">
+    <section className="relative isolate overflow-clip bg-ink-950 py-16 text-white sm:py-24">
       <img
         src={PHOTOS.analyses}
         alt=""
         aria-hidden="true"
         loading="lazy"
-        className="absolute inset-0 h-full w-full object-cover opacity-30"
+        className="drift absolute inset-0 h-full w-full object-cover opacity-30"
       />
       <div className="absolute inset-0 bg-gradient-to-r from-ink-950 via-ink-950/88 to-ink-950/45" />
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-fuchsia-400/40 to-transparent" />
@@ -46,7 +46,7 @@ export default function WrittenAnalyses() {
           {/* Pieza fija */}
           <div className="relative lg:sticky lg:top-24 lg:self-start">
             <div className="relative rounded-[26px] bg-gradient-to-br from-white/15 via-fuchsia-400/20 to-gold-300/15 p-px shadow-[0_50px_110px_-55px_rgba(0,0,0,0.95)]">
-              <div className="overflow-hidden rounded-[25px] bg-ink-950/85 backdrop-blur-md">
+              <div key={current?.id} className="animate-page overflow-hidden rounded-[25px] bg-ink-950/85 backdrop-blur-md">
                 <Link to={currentHref} className="group relative block aspect-video overflow-hidden bg-ink-900">
                   <img
                     src={mediaUrl(current?.imagen)}
@@ -57,11 +57,11 @@ export default function WrittenAnalyses() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
                   <div className="sheen absolute inset-0" />
 
-                  <span className="absolute left-4 top-4 rounded-full border border-gold-300/30 bg-gold-400/15 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-gold-200 backdrop-blur">
+                  <span className="absolute left-4 top-4 rounded-full border border-gold-300/30 bg-gold-400/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-gold-200 backdrop-blur">
                     {current?.categoria}
                   </span>
 
-                  <span className="absolute inset-x-4 bottom-4 flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.14em] text-white/70">
+                  <span className="absolute inset-x-4 bottom-4 flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.14em] text-white/70">
                     <span className="inline-flex items-center gap-1.5">
                       <CalendarDays className="h-3 w-3" />
                       {formatFecha(current?.fecha)}
@@ -74,11 +74,11 @@ export default function WrittenAnalyses() {
                 </Link>
 
                 <div className="p-6 sm:p-7">
-                  <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-300/80">
+                  <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-300/80">
                     <span className="h-px w-6 bg-gold-300/50" />
                     Análisis de la semana
                   </p>
-                  <h3 className="mt-3 font-display text-[22px] font-bold leading-[1.15] tracking-tight text-white sm:text-2xl">
+                  <h3 className="mt-3 line-clamp-4 font-display text-[22px] font-bold leading-[1.15] tracking-tight text-white sm:text-2xl">
                     {current?.titulo}
                   </h3>
                   <p className="mt-3 line-clamp-3 text-[13px] leading-relaxed text-white/50">
@@ -93,7 +93,7 @@ export default function WrittenAnalyses() {
                         className="h-7 w-7 rounded-full object-cover ring-1 ring-white/15"
                       />
                     ) : (
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-fuchsia-500 to-purple-700 text-[10px] font-bold text-white">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-fuchsia-500 to-purple-700 text-[11px] font-bold text-white">
                         {(current?.autor_info?.nombre || 'R').slice(0, 1).toUpperCase()}
                       </span>
                     )}
@@ -101,7 +101,7 @@ export default function WrittenAnalyses() {
                       <p className="truncate text-[11px] font-semibold text-white/80">
                         {current?.autor_info?.nombre || 'Redacción RCL'}
                       </p>
-                      <p className="text-[10px] uppercase tracking-[0.12em] text-white/30">
+                      <p className="text-[11px] uppercase tracking-[0.12em] text-white/55">
                         {formatFecha(current?.fecha)} · {Math.max(1, current?.tiempo_lectura ?? 1)} min de lectura
                       </p>
                     </div>
@@ -115,7 +115,7 @@ export default function WrittenAnalyses() {
                       Leer completo
                       <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/cta:translate-x-0.5" />
                     </Link>
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/30">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/55">
                       {String(active + 1).padStart(2, '0')} / {String(analyses.length).padStart(2, '0')}
                     </span>
                   </div>
@@ -127,7 +127,7 @@ export default function WrittenAnalyses() {
           {/* Índice */}
           <div>
             <div className="flex items-center justify-between gap-4">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/35">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/55">
                 En esta edición
               </p>
               <span className="hidden h-px flex-1 bg-gradient-to-r from-white/15 to-transparent sm:block" />
@@ -137,7 +137,7 @@ export default function WrittenAnalyses() {
               {analyses.map((a, i) => {
                 const isActive = i === active;
                 return (
-                  <li key={a.id}>
+                  <li key={a.id} className="tune-in">
                     <button
                       type="button"
                       onClick={() => setActive(i)}
@@ -158,17 +158,17 @@ export default function WrittenAnalyses() {
                       <span
                         className={[
                           'mt-0.5 w-7 shrink-0 font-display text-[11px] font-bold tabular-nums transition-colors duration-300',
-                          isActive ? 'text-gold-300' : 'text-white/25 group-hover:text-gold-300/70',
+                          isActive ? 'text-gold-300' : 'text-white/55 group-hover:text-gold-300/70',
                         ].join(' ')}
                       >
                         {String(i + 1).padStart(2, '0')}
                       </span>
 
                       <span className="min-w-0 flex-1">
-                        <span className="block font-display text-[15px] font-bold leading-snug tracking-tight">
+                        <span className="break-anywhere line-clamp-3 font-display text-[15px] font-bold leading-snug tracking-tight">
                           {a.titulo}
                         </span>
-                        <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] uppercase tracking-[0.12em] text-white/35">
+                        <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] uppercase tracking-[0.12em] text-white/55">
                           <span className="inline-flex items-center gap-1.5">
                             <CalendarDays className="h-3 w-3" /> {formatFecha(a.fecha)}
                           </span>

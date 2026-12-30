@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Eye, Trophy } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Eye } from 'lucide-react';
 import { useNoticias } from '../../lib/useNoticias';
 import { formatFecha, mediaUrl, slugify } from '../../lib/format';
 import SectionHeading from '../ui/SectionHeading';
@@ -11,10 +11,10 @@ export default function TopRanking() {
 
   const top = [...data].sort((a, b) => (b.vistas || 0) - (a.vistas || 0)).slice(0, 5);
 
-  if (!loading && top.length === 0) return null;
+  if (!loading && top.length < 3) return null;
 
   return (
-    <section id="ranking" className="relative overflow-hidden bg-ink-950 py-16 text-white sm:py-24">
+    <section id="ranking" className="relative overflow-clip bg-ink-950 py-16 text-white sm:py-24">
       <div className="pointer-events-none absolute inset-0 dot-grid-dark opacity-30" />
       <div className="pointer-events-none absolute -left-28 top-8 h-72 w-72 rounded-full bg-fuchsia-700/20 blur-3xl" />
       <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-gold-500/[0.08] blur-3xl" />
@@ -36,11 +36,11 @@ export default function TopRanking() {
           />
 
           <div className="mt-8 flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full border border-fuchsia-400/30 bg-fuchsia-500/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-fuchsia-200">
+            <span className="inline-flex items-center gap-2 rounded-full border border-fuchsia-400/30 bg-fuchsia-500/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-fuchsia-200">
               <span className="h-1.5 w-1.5 animate-soft-pulse rounded-full bg-fuchsia-400" />
               Top 5 en vivo
             </span>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/40">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/60">
               Actualizado con cada visita
             </span>
           </div>
@@ -51,20 +51,6 @@ export default function TopRanking() {
           >
             Ver todas las noticias
             <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
-          </Link>
-
-          <Link
-            to="/fans-choice-resultados"
-            className="group mt-10 flex items-center gap-4 rounded-2xl border border-gold-300/20 bg-gradient-to-r from-gold-300/[0.08] to-transparent p-4 transition-all duration-300 hover:border-gold-300/40 hover:from-gold-300/[0.12]"
-          >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gold-300/25 bg-gold-300/10 text-gold-300">
-              <Trophy className="h-5 w-5" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-gold-300/80">Fans Choice</p>
-              <p className="mt-0.5 truncate text-[13px] font-semibold text-white/90">Mira cómo va la votación</p>
-            </div>
-            <ArrowUpRight className="h-4 w-4 shrink-0 text-gold-300/60 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </Link>
         </div>
 
@@ -79,7 +65,7 @@ export default function TopRanking() {
           ) : (
             <ol className="divide-y divide-white/[0.06] border-y border-white/[0.06]">
               {top.map((n, i) => (
-                <li key={n.id}>
+                <li key={n.id} className="tune-in">
                   <Link
                     to={`/noticia/${n.slug || slugify(n.titulo)}`}
                     className={[
@@ -110,14 +96,14 @@ export default function TopRanking() {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-ink-950/60 to-transparent" />
                       {i === 0 ? (
-                        <span className="absolute left-1.5 top-1.5 rounded-full bg-gold-300 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] text-ink-950">
+                        <span className="absolute left-1.5 top-1.5 rounded-full bg-gold-300 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-ink-950">
                           N.º 1
                         </span>
                       ) : null}
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <p className="flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.15em] text-white/35">
+                      <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-white/55">
                         <span className="text-fuchsia-300/80">{n.categoria}</span>
                         <span className="h-2.5 w-px bg-white/15" />
                         {formatFecha(n.fecha)}
@@ -135,11 +121,11 @@ export default function TopRanking() {
                     </div>
 
                     <div className="flex shrink-0 flex-col items-end gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold tabular-nums text-white/35">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tabular-nums text-white/55">
                         <Eye className="h-3 w-3" />
                         {n.vistas ?? 0}
                       </span>
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/10 text-white/30 transition-all duration-300 group-hover:border-gold-300/40 group-hover:bg-gold-300/10 group-hover:text-gold-200">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/10 text-white/55 transition-all duration-300 group-hover:border-gold-300/40 group-hover:bg-gold-300/10 group-hover:text-gold-200">
                         <ArrowUpRight className="h-3.5 w-3.5" />
                       </span>
                     </div>

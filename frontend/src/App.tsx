@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { BrowserRouter as Router, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
@@ -13,22 +13,24 @@ import Home from './pages/Home';
 import AllNewsModern from './components/AllNewsModern';
 import NewsDetailModern from './components/NewsDetailModern';
 import NotFound from './components/NotFound';
+import ErrorBoundary from './components/ErrorBoundary';
 
 import TodasLasNotas from './pages/TodasLasNotas';
-import FansChoiceResultados from './pages/FansChoiceResultados';
 import SalonDeLaFama from './pages/SalonDeLaFama';
 
-import PanelAdministrador from './secure_panel_rva_gestor_2025/PanelAdministrador';
-import EditarNoticia from './secure_panel_rva_gestor_2025/EditarNoticia';
-import AgregarNoticia from './secure_panel_rva_gestor_2025/AgregarNoticia';
 import LoginPanel from './secure_panel_rva_gestor_2025/Login';
-import AdminDashboard from './secure_panel_rva_gestor_2025/AdminDashboard';
-import MiPerfil from './secure_panel_rva_gestor_2025/MiPerfil';
-import GestorCategorias from './secure_panel_rva_gestor_2025/GestorCategorias';
-import GestorNotas from './secure_panel_rva_gestor_2025/GestorNotas';
-import GestorTimeline from './secure_panel_rva_gestor_2025/GestorTimeline';
 import { PANEL_BASE, PANEL_LOGIN } from './secure_panel_rva_gestor_2025/secureRoute';
 import { RequireAuth, type Role } from './secure_panel_rva_gestor_2025/auth';
+
+// El panel (con su editor de texto) se descarga solo al entrar en él.
+const PanelAdministrador = lazy(() => import('./secure_panel_rva_gestor_2025/PanelAdministrador'));
+const EditarNoticia = lazy(() => import('./secure_panel_rva_gestor_2025/EditarNoticia'));
+const AgregarNoticia = lazy(() => import('./secure_panel_rva_gestor_2025/AgregarNoticia'));
+const AdminDashboard = lazy(() => import('./secure_panel_rva_gestor_2025/AdminDashboard'));
+const MiPerfil = lazy(() => import('./secure_panel_rva_gestor_2025/MiPerfil'));
+const GestorCategorias = lazy(() => import('./secure_panel_rva_gestor_2025/GestorCategorias'));
+const GestorNotas = lazy(() => import('./secure_panel_rva_gestor_2025/GestorNotas'));
+const GestorTimeline = lazy(() => import('./secure_panel_rva_gestor_2025/GestorTimeline'));
 
 const PANEL_ROLES: Role[] = ['EDITOR', 'INTERNACIONAL'];
 
@@ -40,11 +42,16 @@ interface ShellProps {
 
 /** Estructura común: cabecera, contenido, pie y reproductor persistente. */
 function Shell({ children, isMenuOpen, setIsMenuOpen }: ShellProps) {
+  const { pathname } = useLocation();
   return (
     <div className="flex min-h-screen flex-col bg-white">
       <ScrollProgress />
       <Header isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
-      <main className="flex-1">{children}</main>
+      <main key={pathname} className="animate-page flex-1">
+        <ErrorBoundary>
+          <Suspense fallback={<div className="min-h-screen bg-stone-50" />}>{children}</Suspense>
+        </ErrorBoundary>
+      </main>
       <Footer />
       <AudioPlayer />
     </div>
@@ -189,14 +196,8 @@ export default function App() {
             </Shell>
           }
         />
-        <Route
-          path="/fans-choice-resultados"
-          element={
-            <Shell isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen}>
-              <FansChoiceResultados />
-            </Shell>
-          }
-        />
+        {/* Resultados de Fans Choice: retirados del sitio público */}
+        <Route path="/fans-choice-resultados/*" element={<Navigate to="/" replace />} />
 
         <Route
           path="*"

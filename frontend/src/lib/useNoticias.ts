@@ -6,16 +6,21 @@ import type { Noticia } from '../types/Noticia';
 export function useNoticias(params: string, limit = 12) {
   const [data, setData] = useState<Noticia[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     let alive = true;
     setLoading(true);
+    setError(false);
     (async () => {
       try {
         const res = await fetchJson<Noticia[]>(`/api/noticias/?${params}&limite=${limit}`);
         if (alive) setData(Array.isArray(res) ? res : []);
       } catch {
-        if (alive) setData([]);
+        if (alive) {
+          setData([]);
+          setError(true);
+        }
       } finally {
         if (alive) setLoading(false);
       }
@@ -25,5 +30,5 @@ export function useNoticias(params: string, limit = 12) {
     };
   }, [params, limit]);
 
-  return { data, loading };
+  return { data, loading, error };
 }

@@ -26,6 +26,7 @@ import type { Noticia as NoticiaTipo } from '../types/Noticia';
 import { fetchJson } from '../lib/api';
 import { formatFecha, mediaUrl, slugify } from '../lib/format';
 import { truncateWords } from '../lib/text';
+import LoadError from '../components/ui/LoadError';
 import Skeleton from './ui/Skeleton';
 
 // Dominios permitidos para iframes embebidos
@@ -110,7 +111,7 @@ function RelacionadasCarrusel({
   const next = () => setSlide((s) => (s >= maxSlide ? 0 : s + 1));
 
   if (noticias.length === 0) {
-    return <p className="py-8 text-center text-sm text-stone-400">No hay artículos relacionados disponibles.</p>;
+    return <p className="py-8 text-center text-sm text-stone-500">No hay artículos relacionados disponibles.</p>;
   }
 
   return (
@@ -141,7 +142,7 @@ function RelacionadasCarrusel({
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
                   {rel.categoria ? (
-                    <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-label text-stone-700 backdrop-blur">
+                    <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-label text-stone-700 backdrop-blur">
                       {rel.categoria}
                     </span>
                   ) : null}
@@ -153,7 +154,7 @@ function RelacionadasCarrusel({
                   <p className="mt-2 line-clamp-2 flex-1 text-[12px] leading-relaxed text-stone-500">
                     {truncateWords(rel.resumen, 24)}
                   </p>
-                  <div className="mt-4 flex items-center gap-3 border-t border-stone-100 pt-3 text-[10px] text-stone-400">
+                  <div className="mt-4 flex items-center gap-3 border-t border-stone-100 pt-3 text-[11px] text-stone-500">
                     <span className="inline-flex items-center gap-1">
                       <CalendarDays className="h-3 w-3" /> {formatFecha(rel.fecha)}
                     </span>
@@ -206,6 +207,8 @@ function RelacionadasCarrusel({
   );
 }
 
+const SIN_CONEXION = 'sin-conexion';
+
 // ── Componente principal ────────────────────────────────────────────────────
 export default function NewsDetailModern() {
   const { slug } = useParams<{ slug: string }>();
@@ -243,7 +246,7 @@ export default function NewsDetailModern() {
               if (canonical && canonical !== slug) navigate(`/noticia/${canonical}` as any, { replace: true });
             }
           } catch {
-            /* no-op */
+            throw new Error(SIN_CONEXION);
           }
         }
         if (!mounted) return;
@@ -253,7 +256,7 @@ export default function NewsDetailModern() {
         if (cat) {
           const rel = await fetchJson<NoticiaTipo[]>(
             `/api/noticias/?categoria=${encodeURIComponent(cat)}&limite=10`,
-          );
+          ).catch(() => []);
           if (mounted) {
             setRelacionadas(
               (rel || [])
@@ -390,6 +393,14 @@ export default function NewsDetailModern() {
     );
   }
 
+  if (error === SIN_CONEXION) {
+    return (
+      <div className="container-page py-20">
+        <LoadError title="No pudimos cargar esta noticia" />
+      </div>
+    );
+  }
+
   if (error || !noticia) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center bg-gradient-to-b from-amber-50/70 to-white px-5 text-center">
@@ -430,12 +441,12 @@ export default function NewsDetailModern() {
       {/* Progreso de lectura (global en ScrollProgress) */}
 
       {/* Hero */}
-      <section className="relative flex min-h-[68vh] items-end overflow-hidden pb-12 pt-32">
-        <div className="absolute inset-0">
+      <section className="relative flex min-h-[68vh] items-end overflow-clip pb-12 pt-32">
+        <div className="absolute inset-0 overflow-clip">
           <img
             src={mediaUrl(noticia.imagen)}
             alt={noticia.titulo}
-            className="h-full w-full scale-105 object-cover"
+            className="drift h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/85 to-ink-950/45" />
           <div className="grain absolute inset-0" />
@@ -452,17 +463,17 @@ export default function NewsDetailModern() {
 
           <div className="flex flex-wrap items-center gap-2">
             {noticia.categoria ? (
-              <span className="rounded-full border border-brand-400/40 bg-brand-500/15 px-3 py-1.5 text-[10px] font-bold uppercase tracking-label text-brand-200">
+              <span className="rounded-full border border-brand-400/40 bg-brand-500/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-label text-brand-200">
                 {noticia.categoria}
               </span>
             ) : null}
             {noticia.destacada ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-gold-300/30 bg-gold-500/15 px-3 py-1.5 text-[10px] font-bold uppercase tracking-label text-gold-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-gold-300/30 bg-gold-500/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-label text-gold-200">
                 <Star className="h-3 w-3" /> Destacado
               </span>
             ) : null}
             {(noticia.likes + noticia.comentarios + noticia.compartidos) > 20 ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[10px] font-bold uppercase tracking-label text-white/60 backdrop-blur">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11px] font-bold uppercase tracking-label text-white/60 backdrop-blur">
                 <TrendingUp className="h-3 w-3" /> En tendencia
               </span>
             ) : null}
@@ -480,21 +491,21 @@ export default function NewsDetailModern() {
 
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-[12px] text-white/50">
             <span className="inline-flex items-center gap-2">
-              <CalendarDays className="h-4 w-4 text-white/35" /> {formatFecha(noticia.fecha)}
+              <CalendarDays className="h-4 w-4 text-white/55" /> {formatFecha(noticia.fecha)}
             </span>
             <span className="inline-flex items-center gap-2">
-              <Eye className="h-4 w-4 text-white/35" /> {(noticia.vistas ?? 0).toLocaleString()} vistas
+              <Eye className="h-4 w-4 text-white/55" /> {(noticia.vistas ?? 0).toLocaleString()} vistas
             </span>
             {noticia.tiempo_lectura ? (
               <span className="inline-flex items-center gap-2">
-                <Clock className="h-4 w-4 text-white/35" /> {noticia.tiempo_lectura} min de lectura
+                <Clock className="h-4 w-4 text-white/55" /> {noticia.tiempo_lectura} min de lectura
               </span>
             ) : null}
           </div>
 
           <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
             <div className="flex items-center gap-3">
-              <div className="rounded-full bg-gradient-to-br from-brand-500 to-gold-500 p-[1.5px]">
+              <div className="shrink-0 rounded-full bg-gradient-to-br from-brand-500 to-gold-500 p-[1.5px]">
                 <img
                   src={autorAvatar}
                   alt={noticia.autor_info?.nombre || 'Autor'}
@@ -505,7 +516,7 @@ export default function NewsDetailModern() {
                 <p className="text-[13px] font-semibold text-white">
                   {noticia.autor_info?.nombre || 'Redacción'}
                 </p>
-                <p className="text-[11px] text-white/40">
+                <p className="text-[11px] text-white/60">
                   {noticia.autor_info?.titulo || noticia.programa || 'Radio Conexión Latam'}
                 </p>
               </div>
@@ -525,7 +536,7 @@ export default function NewsDetailModern() {
 
       {/* Riel de compartir */}
       <div className="fixed left-5 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-center gap-3 xl:flex">
-        <span className="text-[9px] font-semibold uppercase tracking-label text-stone-400 [writing-mode:vertical-rl]">
+        <span className="text-[10px] font-semibold uppercase tracking-label text-stone-500 [writing-mode:vertical-rl]">
           Compartir
         </span>
         <a
@@ -533,7 +544,7 @@ export default function NewsDetailModern() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Compartir en Facebook"
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-400 transition-colors hover:border-fuchsia-300 hover:text-fuchsia-600"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-500 transition-colors hover:border-fuchsia-300 hover:text-fuchsia-600"
         >
           <Facebook className="h-3.5 w-3.5" />
         </a>
@@ -542,7 +553,7 @@ export default function NewsDetailModern() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Compartir en WhatsApp"
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-400 transition-colors hover:border-emerald-300 hover:text-emerald-600"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-500 transition-colors hover:border-emerald-300 hover:text-emerald-600"
         >
           <MessageCircle className="h-3.5 w-3.5" />
         </a>
@@ -550,7 +561,7 @@ export default function NewsDetailModern() {
           type="button"
           onClick={handleShare}
           aria-label="Copiar enlace"
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-400 transition-colors hover:border-amber-300 hover:text-amber-700"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-500 transition-colors hover:border-amber-300 hover:text-amber-700"
         >
           {copied ? <Check className="h-3.5 w-3.5 text-amber-600" /> : <Link2 className="h-3.5 w-3.5" />}
         </button>
@@ -596,8 +607,8 @@ export default function NewsDetailModern() {
               </div>
 
               <div className="px-6 pb-7 sm:px-8">
-                <div className="-mt-10 mb-5 flex flex-col gap-4 sm:flex-row sm:items-end">
-                  <div className="rounded-2xl bg-white p-1 ring-1 ring-amber-100">
+                <div className="relative mb-5 flex flex-col gap-4 sm:flex-row sm:items-end">
+                  <div className="mx-auto -mt-10 w-fit shrink-0 rounded-2xl bg-white p-1 ring-1 ring-amber-100 sm:mx-0">
                     <img
                       src={autorAvatar}
                       alt={noticia.autor_info.nombre || 'Autor'}
@@ -606,7 +617,7 @@ export default function NewsDetailModern() {
                   </div>
 
                   <div className="flex-1 pb-1 text-center sm:text-left">
-                    <p className="text-[10px] font-semibold uppercase tracking-label text-stone-400">Sobre el autor</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-label text-stone-500">Sobre el autor</p>
                     <h3 className="mt-1 font-display text-2xl font-semibold text-stone-900">
                       {noticia.autor_info.nombre || 'Redacción'}
                     </h3>
@@ -614,7 +625,7 @@ export default function NewsDetailModern() {
                       <p className="text-[12px] font-medium text-fuchsia-600">{noticia.autor_info.titulo}</p>
                     ) : null}
                     {noticia.programa ? (
-                      <p className="mt-0.5 text-[11px] text-stone-400">Programa: {noticia.programa}</p>
+                      <p className="mt-0.5 text-[11px] text-stone-500">Programa: {noticia.programa}</p>
                     ) : null}
                   </div>
 
@@ -623,7 +634,7 @@ export default function NewsDetailModern() {
                       <p className="font-display text-2xl font-semibold text-amber-600">
                         {noticia.autor_info.articulos_total}
                       </p>
-                      <p className="text-[9px] font-semibold uppercase tracking-label text-stone-500">Artículos</p>
+                      <p className="text-[10px] font-semibold uppercase tracking-label text-stone-500">Artículos</p>
                     </div>
                   ) : null}
                 </div>
@@ -635,7 +646,7 @@ export default function NewsDetailModern() {
                 {noticia.autor_info.redes_sociales &&
                 Object.keys(noticia.autor_info.redes_sociales).length > 0 ? (
                   <div className="mt-6">
-                    <p className="mb-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-label text-stone-400">
+                    <p className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-label text-stone-500">
                       <span className="h-1.5 w-1.5 rounded-full bg-fuchsia-500" /> Presencia digital
                     </p>
                     <div className="flex flex-wrap gap-2">
@@ -650,7 +661,7 @@ export default function NewsDetailModern() {
                           {platform.toLowerCase() === 'web' ? (
                             <Globe className="h-3 w-3" />
                           ) : (
-                            <span className="text-[10px] font-bold">{platform.charAt(0).toUpperCase()}</span>
+                            <span className="text-[11px] font-bold">{platform.charAt(0).toUpperCase()}</span>
                           )}
                           {platform}
                         </a>

@@ -9,6 +9,7 @@ interface SectionHeadingProps {
   tone?: 'dark' | 'light';
   className?: string;
   id?: string;
+  /** Muestra el número de sección; se calcula solo según las secciones visibles. */
   index?: string;
 }
 
@@ -43,12 +44,10 @@ export default function SectionHeading({
             {index ? (
               <span
                 className={[
-                  'font-display text-[11px] font-bold tabular-nums tracking-[0.18em]',
+                  'section-index font-display text-[11px] font-bold tabular-nums tracking-[0.18em]',
                   dark ? 'text-gold-300/80' : 'text-amber-600/80',
                 ].join(' ')}
-              >
-                {index}
-              </span>
+              />
             ) : null}
             <span
               className={[
@@ -68,7 +67,7 @@ export default function SectionHeading({
         ) : null}
         <h2
           className={[
-            'font-display text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl lg:text-[2.75rem]',
+            'sweep font-display text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl lg:text-[2.75rem]',
             dark ? 'text-white' : 'text-stone-900',
           ].join(' ')}
         >
@@ -78,7 +77,7 @@ export default function SectionHeading({
           <p
             className={[
               'mt-4 max-w-xl text-[15px] leading-relaxed sm:text-base',
-              dark ? 'text-white/45' : 'text-stone-500',
+              dark ? 'text-white/60' : 'text-stone-500',
             ].join(' ')}
           >
             {description}

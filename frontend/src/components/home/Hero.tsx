@@ -2,11 +2,13 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Play, Radio as RadioIcon } from 'lucide-react';
 import { useNoticias } from '../../lib/useNoticias';
 import { formatFecha, mediaUrl, slugify, truncateWords } from '../../lib/format';
+import { hasVideo } from '../../lib/text';
 import { requestPlay } from '../../lib/socials';
 import { PHOTOS } from '../../lib/images';
 import Equalizer from '../ui/Equalizer';
 import LiveDot from '../ui/LiveDot';
 import Skeleton from '../ui/Skeleton';
+import SignalWave from './SignalWave';
 
 export default function Hero() {
   const { data, loading } = useNoticias('destacada=true', 1);
@@ -14,32 +16,33 @@ export default function Hero() {
   const href = latest ? `/noticia/${latest.slug || slugify(latest.titulo)}` : '/noticias';
 
   return (
-    <section className="relative isolate overflow-hidden bg-ink-950 text-white">
+    <section className="relative isolate overflow-clip bg-ink-950 text-white">
       {/* Fondo: Akihabara de noche, atenuado con la paleta de la casa. */}
       <img
         src={PHOTOS.hero}
         alt=""
         aria-hidden="true"
         loading="eager"
-        className="absolute inset-0 h-full w-full object-cover object-center opacity-65"
+        className="drift absolute inset-0 h-full w-full object-cover object-center opacity-65"
       />
       <div className="absolute inset-0 bg-gradient-to-r from-ink-950 via-ink-950/80 to-purple-950/20" />
       <div className="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-transparent to-ink-950/45" />
       <div className="pointer-events-none absolute -right-24 top-1/4 h-72 w-72 rounded-full bg-fuchsia-500/20 blur-3xl" />
       <div className="grain pointer-events-none absolute inset-0" />
+      <SignalWave />
 
-      <div className="container-page relative py-14 sm:py-20 lg:py-24">
+      <div className="container-page relative pb-28 pt-14 sm:pb-32 sm:pt-20">
         <div className="grid items-center gap-12 lg:grid-cols-[1.02fr_0.98fr]">
           <div className="max-w-xl">
             <div className="flex items-center gap-3">
               <LiveDot label="En vivo" size="sm" />
               <span className="h-3 w-px bg-white/20" />
-              <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/45">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/60">
                 Radio · Anime · Cultura pop
               </span>
             </div>
 
-            <h1 className="mt-6 text-[2.3rem] font-bold leading-[1.03] tracking-tight text-white sm:text-5xl lg:text-[3.4rem]">
+            <h1 className="mt-6 line-clamp-5 pb-1 text-[2.3rem] font-bold leading-[1.03] tracking-tight text-white sm:text-5xl lg:text-[3.4rem]">
               {latest?.titulo || 'La escena otaku, sin filtro.'}
             </h1>
 
@@ -64,9 +67,9 @@ export default function Hero() {
             </div>
 
             {latest && (
-              <p className="mt-8 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/35">
+              <p className="mt-8 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/55">
                 {latest.categoria}
-                <span className="mx-2.5 text-white/20">/</span>
+                <span className="mx-2.5 text-white/55">/</span>
                 {formatFecha(latest.fecha)}
               </p>
             )}
@@ -91,13 +94,15 @@ export default function Hero() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-transparent" />
 
-                    <span className="absolute inset-0 flex items-center justify-center">
-                      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-ink-950 shadow-2xl transition-transform duration-300 group-hover:scale-105">
-                        <Play className="ml-1 h-6 w-6 fill-current" />
+                    {hasVideo(latest.contenido) ? (
+                      <span className="absolute inset-0 flex items-center justify-center">
+                        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-ink-950 shadow-2xl transition-transform duration-300 group-hover:scale-105">
+                          <Play className="ml-1 h-6 w-6 fill-current" />
+                        </span>
                       </span>
-                    </span>
+                    ) : null}
 
-                    <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-black/45 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-white/85 opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100">
+                    <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-black/45 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white/85 opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100">
                       <Equalizer bars={4} className="h-2.5" />
                       Vista previa
                     </span>
@@ -113,7 +118,7 @@ export default function Hero() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-ink-950/20 to-transparent" />
                     <div className="absolute inset-x-5 bottom-5">
-                      <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-gold-300">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-gold-300">
                         Radio Conexión Latam
                       </p>
                       <p className="mt-1 font-display text-lg font-bold leading-snug text-white">
@@ -124,7 +129,7 @@ export default function Hero() {
                 )}
               </div>
             </Link>
-            <p className="mt-3 text-right text-[10px] font-semibold uppercase tracking-[0.18em] text-white/30">
+            <p className="mt-3 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-white/55">
               Última publicación
             </p>
           </div>

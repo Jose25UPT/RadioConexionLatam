@@ -29,7 +29,6 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Inicio', to: '/', match: (p) => p === '/' },
   { label: 'Noticias', to: '/noticias', match: (p) => p.startsWith('/noticias') || p.startsWith('/noticia/') },
   { label: 'Notas', to: '/notas', match: (p) => p.startsWith('/notas') },
-  { label: 'Fans Choice', to: '/fans-choice-resultados', match: (p) => p.startsWith('/fans-choice') },
   { label: 'Salón de la Fama', to: '/salon-de-la-fama', match: (p) => p.startsWith('/salon-de-la-fama') },
   { label: 'Redes', to: '/#redes' },
 ];
@@ -56,6 +55,8 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: HeaderProps) {
       clickCount.current = 0;
       if (clickTimer.current) clearTimeout(clickTimer.current);
       navigate(PANEL_LOGIN);
+    } else {
+      navigate('/');
     }
   };
 
@@ -81,10 +82,15 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: HeaderProps) {
     if (!isMenuOpen) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
     return () => {
+      window.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
     };
-  }, [isMenuOpen]);
+  }, [isMenuOpen, setIsMenuOpen]);
 
   useEffect(() => {
     setIsMenuOpen(false);
@@ -96,16 +102,16 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: HeaderProps) {
   return (
     <header className="sticky top-0 z-50">
       {/* Barra superior de emisora */}
-      <div className="hidden border-b border-white/[0.06] bg-[#150826]/95 backdrop-blur-xl md:block">
+      <div className="topbar relative z-50 hidden border-b border-white/[0.06] bg-[#150826]/95 backdrop-blur-xl md:block">
         <div className="container-page flex h-9 items-center justify-between">
           <div className="flex items-center gap-4">
             <LiveDot label="En vivo" size="sm" />
             <span className="h-3 w-px bg-white/10" />
-            <span className="text-[11px] font-medium tracking-wide text-white/40">Siempre conectados · Señal 24/7</span>
+            <span className="text-[11px] font-medium tracking-wide text-white/60">Siempre conectados · Señal 24/7</span>
           </div>
           <div className="flex items-center gap-5">
-            <span className="text-[10px] font-semibold uppercase tracking-label text-white/25">Síguenos</span>
-            <div className="flex items-center gap-3">
+            <span className="text-[11px] font-semibold uppercase tracking-label text-white/55">Síguenos</span>
+            <div className="flex items-center">
               {SOCIAL_LINKS.map(({ name, url, Icon }) => (
                 <a
                   key={name}
@@ -113,9 +119,9 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: HeaderProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={name}
-                  className="text-white/35 transition-colors duration-200 hover:text-white"
+                  className="p-1.5 text-white/55 transition-colors duration-200 hover:text-white"
                 >
-                  <Icon className="h-3 w-3" />
+                  <Icon className="h-3.5 w-3.5" />
                 </a>
               ))}
             </div>
@@ -126,17 +132,17 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: HeaderProps) {
       {/* Barra principal */}
       <div
         className={[
-          'relative border-b bg-ink-950/95 backdrop-blur-xl transition-all duration-500 ease-smooth',
+          'relative z-50 border-b bg-ink-950/95 backdrop-blur-xl transition-all duration-500 ease-smooth',
           scrolled ? 'border-white/10 shadow-[0_24px_60px_-32px_rgba(0,0,0,0.95)]' : 'border-white/[0.05]',
         ].join(' ')}
       >
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-brand-line" />
-        <div className="container-page flex items-center justify-between gap-6">
+        <div className="container-page flex items-center justify-between gap-4 xl:gap-6">
           <div className={['flex items-center gap-3 transition-all duration-500', scrolled ? 'py-2.5' : 'py-4'].join(' ')}>
             <button
               type="button"
               onClick={handleLogoClick}
-              aria-label="Inicio"
+              aria-label="Ir al inicio"
               className="group relative shrink-0 rounded-2xl focus-visible:ring-offset-0"
             >
               <img
@@ -150,11 +156,11 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: HeaderProps) {
               <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-brand-500 ring-2 ring-ink-950" />
             </button>
 
-            <Link to="/" className="group flex flex-col leading-none">
+            <Link to="/" className="group flex flex-col whitespace-nowrap leading-none">
               <span className="font-display text-[17px] font-semibold tracking-tight text-white transition-colors group-hover:text-white sm:text-lg">
                 Radio Conexión
               </span>
-              <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.34em] text-brand-300/90">
+              <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.34em] text-brand-300/90">
                 Latam
               </span>
             </Link>
@@ -169,7 +175,7 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: HeaderProps) {
                   key={item.label}
                   to={item.to}
                   className={[
-                    'relative rounded-full px-3.5 py-2 text-[13px] font-medium transition-all duration-200',
+                    'relative whitespace-nowrap rounded-full px-2.5 py-2 xl:px-3.5 text-[13px] font-medium transition-all duration-200',
                     active
                       ? 'bg-white/[0.07] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
                       : 'text-white/55 hover:bg-white/[0.04] hover:text-white',
@@ -189,7 +195,7 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: HeaderProps) {
 
           {/* Acciones */}
           <div className="flex items-center gap-2">
-            <button type="button" onClick={listenLive} className="btn btn-primary btn-md hidden sm:inline-flex">
+            <button type="button" onClick={listenLive} className="btn btn-primary btn-md hidden whitespace-nowrap sm:inline-flex">
               <Play className="h-3.5 w-3.5 fill-current" />
               Escuchar en vivo
             </button>
@@ -203,12 +209,12 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: HeaderProps) {
                     className="btn btn-ghost btn-md !px-3"
                   >
                     <ShieldCheck className="h-4 w-4" />
-                    <span className="text-[13px]">Admin</span>
+                    <span className="hidden text-[13px] xl:inline">Admin</span>
                   </Link>
                 ) : null}
                 <Link to={PANEL_BASE} title="Panel editorial" className="btn btn-outline btn-md">
                   <LayoutDashboard className="h-4 w-4" />
-                  <span className="text-[13px]">Panel</span>
+                  <span className="hidden text-[13px] xl:inline">Panel</span>
                 </Link>
                 <button type="button" onClick={handleLogout} title="Cerrar sesión" className="btn btn-ghost btn-md !px-2.5">
                   <LogOut className="h-4 w-4" />
@@ -232,8 +238,8 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: HeaderProps) {
       {/* Menú móvil */}
       <div
         className={[
-          'fixed inset-0 z-40 lg:hidden',
-          isMenuOpen ? 'pointer-events-auto' : 'pointer-events-none',
+          'fixed inset-0 z-40 transition-[visibility] duration-500 lg:hidden',
+          isMenuOpen ? 'visible' : 'pointer-events-none invisible',
         ].join(' ')}
         aria-hidden={!isMenuOpen}
       >
@@ -246,13 +252,13 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: HeaderProps) {
         />
         <div
           className={[
-            'absolute inset-x-0 top-0 max-h-[100dvh] overflow-y-auto border-b border-white/10 bg-ink-950 px-5 pb-8 pt-24 transition-transform duration-500 ease-smooth',
+            'absolute inset-x-0 top-0 max-h-[100dvh] overflow-y-auto border-b border-white/10 bg-ink-950 px-5 pb-8 pt-24 md:pt-36 transition-transform duration-500 ease-smooth',
             isMenuOpen ? 'translate-y-0' : '-translate-y-6 opacity-0',
           ].join(' ')}
         >
           <div className="mb-6 flex items-center gap-3">
             <LiveDot label="En vivo" size="sm" />
-            <span className="text-[11px] text-white/35">Siempre conectados</span>
+            <span className="text-[11px] text-white/55">Siempre conectados</span>
           </div>
 
           <nav className="flex flex-col divide-y divide-white/[0.06] border-y border-white/[0.06]">
@@ -264,7 +270,7 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: HeaderProps) {
                 className="flex items-center justify-between py-4 font-display text-2xl text-white/90 transition-colors hover:text-brand-300"
               >
                 {item.label}
-                <span className="text-[10px] font-sans font-semibold tracking-label text-white/25">
+                <span className="text-[11px] font-sans font-semibold tracking-label text-white/55">
                   {String(index + 1).padStart(2, '0')}
                 </span>
               </Link>
@@ -304,7 +310,7 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: HeaderProps) {
           ) : null}
 
           <div className="mt-8 flex items-center justify-between border-t border-white/[0.06] pt-5">
-            <span className="text-[10px] font-semibold uppercase tracking-label text-white/25">Redes oficiales</span>
+            <span className="text-[11px] font-semibold uppercase tracking-label text-white/55">Redes oficiales</span>
             <div className="flex items-center gap-4">
               {SOCIAL_LINKS.map(({ name, url, Icon }) => (
                 <a
@@ -313,7 +319,7 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: HeaderProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={name}
-                  className="text-white/45 transition-colors hover:text-white"
+                  className="text-white/60 transition-colors hover:text-white"
                 >
                   <Icon className="h-4 w-4" />
                 </a>
@@ -321,7 +327,7 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: HeaderProps) {
             </div>
           </div>
 
-          <p className="mt-6 flex items-center gap-1.5 text-[10px] text-white/20">
+          <p className="mt-6 flex items-center gap-1.5 text-[11px] text-white/55">
             <Sparkles className="h-3 w-3" /> Radio Conexión Latam · Cultura pop desde Latinoamérica
           </p>
         </div>

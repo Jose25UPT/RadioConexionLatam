@@ -1,4 +1,6 @@
 // Cliente API centralizado (base URL + headers)
+import { PANEL_BASE, PANEL_LOGIN } from '../secure_panel_rva_gestor_2025/secureRoute';
+
 function inferBase(): string {
   // 1) Permitir configurar con VITE_API_BASE (URL completa)
   const envBase = (import.meta as any)?.env?.VITE_API_BASE;
@@ -38,7 +40,9 @@ export async function fetchJson<T = any>(path: string, init?: RequestInit): Prom
     (headers as Record<string, string>)['Content-Type'] = 'application/json';
   }
   const url = `${API_BASE}${path.startsWith('/') ? '' : '/'}${path}`;
-  const res = await fetch(url, { ...init, headers });
+  // Una lectura que no responde en 20 s falla, en vez de dejar la página cargando sin fin.
+  const signal = init?.signal ?? (!init?.method || init.method === 'GET' ? AbortSignal.timeout?.(20000) : undefined);
+  const res = await fetch(url, { ...init, headers, signal });
   if (!res.ok) {
     if (res.status === 401 && typeof localStorage !== 'undefined') {
       const hadToken = localStorage.getItem('auth_token');
@@ -46,8 +50,8 @@ export async function fetchJson<T = any>(path: string, init?: RequestInit): Prom
         localStorage.removeItem('auth_token');
         localStorage.removeItem('user_role');
         if (typeof window !== 'undefined' &&
-            window.location.pathname.startsWith('/secure_panel_rva_gestor_2025')) {
-          window.location.href = '/secure_panel_rva_gestor_2025/login?expired=1';
+            window.location.pathname.startsWith(PANEL_BASE)) {
+          window.location.href = `${PANEL_LOGIN}?expired=1`;
         }
       }
       throw new Error('Tu sesión ha expirado. Por favor inicia sesión nuevamente.');

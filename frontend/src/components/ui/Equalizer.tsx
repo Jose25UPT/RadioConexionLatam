@@ -11,7 +11,7 @@ const HEIGHTS = [38, 64, 92, 54, 76, 44, 88, 60, 34, 70, 50, 96, 46, 82, 58, 40]
 /** Visualizador de audio decorativo. */
 export default function Equalizer({ playing = true, bars = 8, className = '', barClassName = '' }: EqualizerProps) {
   return (
-    <div
+    <span
       aria-hidden="true"
       className={['flex h-6 items-end gap-[3px]', playing ? '' : 'eq-paused', className].filter(Boolean).join(' ')}
     >
@@ -29,6 +29,6 @@ export default function Equalizer({ playing = true, bars = 8, className = '', ba
           />
         );
       })}
-    </div>
+    </span>
   );
 }

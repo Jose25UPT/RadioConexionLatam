@@ -60,25 +60,29 @@ const ModernEditor: React.FC<ModernEditorProps> = ({
         }}
         config={{
           placeholder,
-          toolbar: [
-            'undo', 'redo',
-            '|',
-            'heading',
-            '|',
-            'bold', 'italic', 'underline',
-            '|',
-            'fontSize', 'fontColor', 'fontBackgroundColor',
-            '|',
-            'alignment',
-            '|',
-            'numberedList', 'bulletedList',
-            '|',
-            'outdent', 'indent',
-            '|',
-            'link', 'blockQuote', 'insertTable',
-            '|',
-            'imageInsert', 'mediaEmbed'
-          ]
+          toolbar: {
+            // En móvil los botones saltan de línea en vez de desbordar
+            shouldNotGroupWhenFull: true,
+            items: [
+              'undo', 'redo',
+              '|',
+              'heading',
+              '|',
+              'bold', 'italic', 'underline',
+              '|',
+              'fontSize', 'fontColor', 'fontBackgroundColor',
+              '|',
+              'alignment',
+              '|',
+              'numberedList', 'bulletedList',
+              '|',
+              'outdent', 'indent',
+              '|',
+              'link', 'blockQuote', 'insertTable',
+              '|',
+              'imageInsert', 'mediaEmbed'
+            ]
+          }
         }}
       />
       

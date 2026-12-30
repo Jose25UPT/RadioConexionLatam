@@ -13,7 +13,7 @@ export default function Chip({ active = false, onClick, children, className = ''
   const skin =
     tone === 'light'
       ? active
-        ? 'border-amber-500 bg-amber-500 text-white shadow-[0_10px_24px_-14px_rgba(245,158,11,0.9)]'
+        ? 'border-amber-500 bg-amber-500 text-ink-950 shadow-[0_10px_24px_-14px_rgba(245,158,11,0.9)]'
         : 'border-stone-200 bg-white text-stone-600 hover:border-amber-300 hover:text-amber-700'
       : active
         ? 'chip-active'

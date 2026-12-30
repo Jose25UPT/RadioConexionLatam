@@ -1,4 +1,7 @@
 {
+  "redirects": [
+    { "source": "/fans-choice-resultados/:path*", "destination": "/", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/api/share-meta", "destination": "/api/share-meta" },
     { "source": "/api/(.*)", "destination": "https://api.radioconexionlatam.net.pe/api/$1" },

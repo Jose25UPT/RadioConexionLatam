@@ -21,10 +21,15 @@ export function mediaUrl(path?: string | null, fallback = '/logo.jpg'): string {
   return `${API_BASE}${path.startsWith('/') ? '' : '/'}${path}`;
 }
 
+/** Las fechas sin hora son días locales; `new Date` las leería en UTC y restaría un día en América. */
+function parseFecha(fecha: string): Date {
+  return new Date(/^\d{4}-\d{2}-\d{2}$/.test(fecha) ? `${fecha}T00:00:00` : fecha);
+}
+
 /** Fecha corta: 12 mar 2026 */
 export function formatFecha(fecha?: string | null): string {
   if (!fecha) return '';
-  const d = new Date(fecha);
+  const d = parseFecha(fecha);
   if (Number.isNaN(d.getTime())) return '';
   return d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
 }
@@ -32,7 +37,7 @@ export function formatFecha(fecha?: string | null): string {
 /** Fecha larga: 12 de marzo de 2026 */
 export function formatFechaLarga(fecha?: string | null): string {
   if (!fecha) return '';
-  const d = new Date(fecha);
+  const d = parseFecha(fecha);
   if (Number.isNaN(d.getTime())) return '';
   return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
 }
