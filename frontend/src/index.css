@@ -354,6 +354,11 @@
   content: counter(seccion, decimal-leading-zero);
 }
 
+/* Ventanas de confirmación y aviso */
+.dialogo::backdrop { background: rgb(30 11 51 / 0.65); backdrop-filter: blur(4px); }
+.dialogo[open], .dialogo[open]::backdrop { animation: page-in 0.2s ease-out; }
+body:has(.dialogo[open]) { overflow: hidden; }
+
 /* Solo opacidad: un transform rompería los elementos fijos de la página */
 .animate-page { animation: page-in 0.35s ease-out backwards; }
 @keyframes page-in { from { opacity: 0; } }

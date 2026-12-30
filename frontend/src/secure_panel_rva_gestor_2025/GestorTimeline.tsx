@@ -6,6 +6,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { PANEL_BASE } from './secureRoute';
 import { fetchJson, API_BASE } from '../lib/api';
+import { dialogo } from '../components/ui/Dialogo';
 
 interface Categoria { id: number; nombre: string }
 interface Participante {
@@ -135,7 +136,7 @@ export default function GestorTimeline() {
   };
 
   const eliminarEvento = async (ev: Evento) => {
-    if (!window.confirm(`¿Eliminar el evento "${ev.titulo_evento}" y todos sus participantes?`)) return;
+    if (!(await dialogo({ tipo: 'eliminar', titulo: `¿Eliminar el evento «${ev.titulo_evento}»?`, mensaje: 'También se borrarán todos sus participantes. Esta acción no se puede deshacer.' }))) return;
     try {
       await fetchJson(`/api/timeline/eventos/${ev.id}`, { method: 'DELETE' });
       showToast('ok', 'Evento eliminado');
@@ -224,7 +225,7 @@ export default function GestorTimeline() {
   };
 
   const eliminarParticipante = async (p: Participante) => {
-    if (!window.confirm(`¿Eliminar a "${p.nombre}"?`)) return;
+    if (!(await dialogo({ tipo: 'eliminar', titulo: `¿Eliminar a «${p.nombre}»?`, mensaje: 'Esta acción no se puede deshacer.' }))) return;
     try {
       await fetchJson(`/api/timeline/participantes/${p.id}`, { method: 'DELETE' });
       showToast('ok', `"${p.nombre}" eliminado`);
@@ -255,7 +256,7 @@ export default function GestorTimeline() {
   };
 
   const eliminarCategoria = async (cat: Categoria) => {
-    if (!window.confirm(`¿Eliminar la categoría "${cat.nombre}"?`)) return;
+    if (!(await dialogo({ tipo: 'eliminar', titulo: `¿Eliminar la categoría «${cat.nombre}»?`, mensaje: 'Esta acción no se puede deshacer.' }))) return;
     try {
       await fetchJson(`/api/timeline/categorias/${cat.id}`, { method: 'DELETE' });
       showToast('ok', `"${cat.nombre}" eliminada`);

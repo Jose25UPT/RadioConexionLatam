@@ -8,6 +8,7 @@ import MetricasAdmin from './MetricasAdmin';
 import { useNavigate } from 'react-router-dom';
 import { PANEL_BASE } from './secureRoute';
 import { API_BASE } from '../lib/api';
+import { dialogo } from '../components/ui/Dialogo';
 
 type Rol = 'admin' | 'editor' | 'internacional';
 
@@ -221,8 +222,12 @@ const AdminDashboard: React.FC = () => {
       if (!res.ok) throw new Error('Error reseteando contraseña');
       const data = await res.json();
       if (data.temp_password) {
-        showToast('ok', `Contraseña temporal: ${data.temp_password}`);
-        setTimeout(() => alert(`Contraseña temporal generada:\n\n${data.temp_password}\n\nCópiala antes de cerrar.`), 100);
+        dialogo({
+          tipo: 'exito',
+          titulo: 'Contraseña temporal generada',
+          mensaje: 'Cópiala antes de cerrar: no se volverá a mostrar.',
+          codigo: data.temp_password,
+        });
       } else {
         showToast('ok', 'Contraseña actualizada');
       }
@@ -235,7 +240,7 @@ const AdminDashboard: React.FC = () => {
 
   // ── Eliminar usuario ─────────────────────────────────────────────────────
   const eliminarUsuario = async (id: string) => {
-    if (!window.confirm('¿Eliminar este usuario? Esta acción no se puede deshacer.')) return;
+    if (!(await dialogo({ tipo: 'eliminar', titulo: '¿Eliminar este usuario?', mensaje: 'Esta acción no se puede deshacer.' }))) return;
     try {
       const res = await fetch(`${API_BASE}/api/admin/users/${id}`, {
         method: 'DELETE',

@@ -3,6 +3,7 @@ import { Tag, Plus, Trash2, ArrowLeft, AlertCircle, CheckCircle, Loader2 } from 
 import { useNavigate } from 'react-router-dom';
 import { PANEL_BASE } from './secureRoute';
 import { fetchJson } from '../lib/api';
+import { dialogo } from '../components/ui/Dialogo';
 
 interface Toast { type: 'ok' | 'err'; msg: string }
 
@@ -58,7 +59,7 @@ const GestorCategorias: React.FC = () => {
   };
 
   const eliminar = async (nombre: string) => {
-    if (!window.confirm(`¿Eliminar la categoría "${nombre}"?`)) return;
+    if (!(await dialogo({ tipo: 'eliminar', titulo: `¿Eliminar la categoría «${nombre}»?`, mensaje: 'Esta acción no se puede deshacer.' }))) return;
     setEliminando(nombre);
     try {
       await fetchJson(`/api/noticias/categorias/?nombre=${encodeURIComponent(nombre)}`, { method: 'DELETE' });

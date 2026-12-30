@@ -14,6 +14,7 @@ import AllNewsModern from './components/AllNewsModern';
 import NewsDetailModern from './components/NewsDetailModern';
 import NotFound from './components/NotFound';
 import ErrorBoundary from './components/ErrorBoundary';
+import DialogoHost from './components/ui/Dialogo';
 
 import TodasLasNotas from './pages/TodasLasNotas';
 import SalonDeLaFama from './pages/SalonDeLaFama';
@@ -69,6 +70,7 @@ export default function App() {
   return (
     <Router>
       <ScrollToTop />
+      <DialogoHost />
       <Routes>
         {/* Acceso al panel */}
         <Route path={PANEL_LOGIN} element={<LoginPanel />} />
