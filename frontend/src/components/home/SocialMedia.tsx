@@ -9,17 +9,9 @@ const SPOTIFY_SHOW = '2QIEylnlbAahByrVqbwjhx';
 
 const fbPluginSrc =
   `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(FB_URL)}` +
-  `&tabs=timeline&width=330&height=520&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=true`;
+  `&tabs=timeline&width=300&height=470&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=true`;
 
 const spotifyEmbed = (import.meta as any).env?.VITE_SPOTIFY_EMBED || `https://open.spotify.com/embed/show/${SPOTIFY_SHOW}`;
-
-const REDES = [
-  { name: 'YouTube', url: SOCIAL_LINKS[0].url },
-  { name: 'TikTok', url: SOCIAL_LINKS[1].url },
-  { name: 'Facebook', url: SOCIAL_LINKS[3].url },
-  { name: 'Instagram', url: SOCIAL_LINKS[4].url },
-  { name: 'X', url: SOCIAL_LINKS[5].url },
-];
 
 function PhoneHeader({
   icon,
@@ -33,14 +25,14 @@ function PhoneHeader({
   url: string;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-stone-100 px-4 py-3.5">
+    <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3.5">
       <div className="flex min-w-0 items-center gap-2.5">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-stone-600">
           {icon}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-[12px] font-semibold text-stone-900">{name}</p>
-          <p className="truncate text-[10px] text-stone-400">{handle}</p>
+          <p className="truncate text-[12px] font-semibold text-white">{name}</p>
+          <p className="truncate text-[11px] text-white/60">{handle}</p>
         </div>
       </div>
       <a
@@ -48,7 +40,7 @@ function PhoneHeader({
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Abrir ${name}`}
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-stone-300 transition-colors hover:bg-stone-100 hover:text-stone-700"
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white"
       >
         <ExternalLink className="h-3.5 w-3.5" />
       </a>
@@ -60,7 +52,7 @@ export default function SocialMedia() {
   return (
     <section
       id="redes"
-      className="relative scroll-mt-header overflow-hidden bg-gradient-to-b from-white via-white to-ink-50/70 py-20 sm:py-24"
+      className="relative scroll-mt-header overflow-clip bg-gradient-to-b from-white via-white to-ink-50/70 py-20 sm:py-24"
     >
       <div className="pointer-events-none absolute left-1/2 top-0 h-80 w-[700px] -translate-x-1/2 rounded-full bg-fuchsia-200/25 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 right-0 h-72 w-72 rounded-full bg-amber-200/25 blur-3xl" />
@@ -73,7 +65,7 @@ export default function SocialMedia() {
           title={
             <>
               Síguenos{' '}
-              <span className="bg-gradient-to-r from-fuchsia-600 via-purple-600 to-amber-500 bg-clip-text italic text-transparent">
+              <span className="bg-gradient-to-r from-fuchsia-600 via-purple-600 to-amber-600 bg-clip-text italic text-transparent">
                 donde estés
               </span>
             </>
@@ -83,7 +75,7 @@ export default function SocialMedia() {
 
         <div className="mt-14 grid gap-10 sm:gap-8 lg:grid-cols-3">
           {/* Facebook */}
-          <div className="animate-fade-up">
+          <div className="rise">
             <DeviceFrame>
               <PhoneHeader
                 icon={<Facebook className="h-4 w-4" />}
@@ -106,7 +98,7 @@ export default function SocialMedia() {
                     className="block w-full"
                   />
                 </div>
-                <p className="mt-3 px-1 text-[10px] leading-relaxed text-stone-400">
+                <p className="mt-3 px-1 text-[10px] leading-relaxed text-white/60">
                   Noticias y transmisiones en directo desde nuestra página oficial.
                 </p>
               </div>
@@ -114,7 +106,7 @@ export default function SocialMedia() {
           </div>
 
           {/* Instagram */}
-          <div className="animate-fade-up [animation-delay:100ms]">
+          <div className="rise">
             <DeviceFrame>
               <PhoneHeader
                 icon={<Instagram className="h-4 w-4" />}
@@ -132,12 +124,12 @@ export default function SocialMedia() {
                     />
                   </div>
                   <div>
-                    <p className="text-[13px] font-semibold text-stone-900">Radio Conexión Latam</p>
-                    <p className="mt-0.5 text-[11px] text-stone-400">Cuenta oficial</p>
+                    <p className="text-[13px] font-semibold text-white">Radio Conexión Latam</p>
+                    <p className="mt-0.5 text-[11px] text-white/60">Cuenta oficial</p>
                   </div>
                 </div>
 
-                <p className="mt-4 text-[11px] leading-relaxed text-stone-500">
+                <p className="mt-4 text-[11px] leading-relaxed text-white/60">
                   Cultura pop, música y comunidad.
                 </p>
 
@@ -180,7 +172,7 @@ export default function SocialMedia() {
           </div>
 
           {/* Spotify */}
-          <div className="animate-fade-up [animation-delay:200ms]">
+          <div className="rise">
             <DeviceFrame>
               <PhoneHeader
                 icon={<Music2 className="h-4 w-4" />}
@@ -189,7 +181,7 @@ export default function SocialMedia() {
                 url={`https://open.spotify.com/show/${SPOTIFY_SHOW}`}
               />
               <div className="px-3 pb-5 pt-3">
-                <div className="overflow-hidden rounded-2xl ring-1 ring-stone-200">
+                <div className="overflow-hidden rounded-2xl ring-1 ring-white/10">
                   <iframe
                     title="Podcast de Radio Conexión Latam en Spotify"
                     src={spotifyEmbed}
@@ -227,16 +219,16 @@ export default function SocialMedia() {
 
         {/* Otras redes */}
         <div className="mt-14 flex flex-wrap items-center justify-center gap-2">
-          {REDES.map((r) => (
+          {SOCIAL_LINKS.map(({ name, url, Icon }) => (
             <a
-              key={r.name}
-              href={r.url}
+              key={name}
+              href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-1.5 rounded-full border border-stone-200 px-4 py-2 text-[11px] font-medium text-stone-500 transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700"
+              className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 px-4 py-2 text-[11px] font-medium text-stone-500 transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700"
             >
-              {r.name}
-              <ExternalLink className="h-2.5 w-2.5 opacity-0 transition-opacity group-hover:opacity-60" />
+              <Icon className="h-3 w-3" />
+              {name}
             </a>
           ))}
         </div>

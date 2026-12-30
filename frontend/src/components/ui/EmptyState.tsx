@@ -34,7 +34,7 @@ export default function EmptyState({
         <div
           className={[
             'flex h-14 w-14 items-center justify-center rounded-2xl border',
-            light ? 'border-amber-200 bg-amber-50 text-amber-600' : 'border-white/10 bg-white/[0.04] text-white/40',
+            light ? 'border-amber-200 bg-amber-50 text-amber-600' : 'border-white/10 bg-white/[0.04] text-white/60',
           ].join(' ')}
         >
           {icon}
@@ -46,7 +46,7 @@ export default function EmptyState({
           <p
             className={[
               'mx-auto max-w-sm text-sm leading-relaxed',
-              light ? 'text-stone-500' : 'text-white/40',
+              light ? 'text-stone-500' : 'text-white/60',
             ].join(' ')}
           >
             {description}

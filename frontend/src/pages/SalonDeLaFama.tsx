@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Trophy, Star, Filter } from 'lucide-react';
 import { API_BASE } from '../lib/api';
+import LoadError from '../components/ui/LoadError';
 
 interface Participante {
   id: number;
@@ -45,7 +46,7 @@ function ParticipanteCard({ p }: { p: Participante }) {
 
   return (
     <div
-      className={`flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition-shadow hover:shadow-md ${
+      className={`reveal flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg ${
         p.es_ganador ? 'border-amber-300 ring-1 ring-amber-200' : 'border-purple-100'
       }`}
     >
@@ -64,13 +65,13 @@ function ParticipanteCard({ p }: { p: Participante }) {
 
       <div className="flex flex-1 flex-col gap-1 p-3">
         {p.es_ganador && (
-          <span className="inline-flex w-fit items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700">
+          <span className="inline-flex w-fit items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700">
             <Star className="h-3 w-3 fill-amber-500 text-amber-500" /> Ganador
           </span>
         )}
         <p className="text-sm font-bold leading-tight text-stone-800">{p.nombre}</p>
         {p.categoria_nombre && <p className="text-xs font-semibold text-purple-600">{p.categoria_nombre}</p>}
-        {p.periodo_tiempo && <p className="text-xs text-stone-400">{p.periodo_tiempo}</p>}
+        {p.periodo_tiempo && <p className="text-xs text-stone-500">{p.periodo_tiempo}</p>}
       </div>
     </div>
   );
@@ -131,12 +132,12 @@ export default function SalonDeLaFama() {
         <div className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-white opacity-10" />
         <div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-white opacity-10" />
 
-        <div className="relative z-10 mx-auto max-w-5xl px-6 py-14 text-center">
+        <div className="container-page relative z-10 py-14 text-center">
           <Link
-            to="/fans-choice-resultados"
+            to="/"
             className="mb-6 inline-flex items-center gap-2 text-sm text-white/70 transition-colors hover:text-white"
           >
-            <ArrowLeft className="h-4 w-4" /> Volver a Resultados
+            <ArrowLeft className="h-4 w-4" /> Volver al inicio
           </Link>
 
           <div className="mb-3 text-6xl">🏅</div>
@@ -148,7 +149,7 @@ export default function SalonDeLaFama() {
 
       {/* Filtros */}
       {!loading && !error && eventos.length > 0 && (
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-6">
+        <div className="container-page flex flex-wrap items-center gap-3 py-6">
           <Filter className="h-4 w-4 flex-shrink-0 text-purple-400" />
 
           <select
@@ -179,14 +180,14 @@ export default function SalonDeLaFama() {
             ))}
           </select>
 
-          <span className="ml-auto text-xs text-stone-400">
+          <span className="ml-auto text-xs text-stone-500">
             {participantesFiltrados.length} participante{participantesFiltrados.length !== 1 ? 's' : ''}
           </span>
         </div>
       )}
 
       {/* Contenido */}
-      <div className="mx-auto max-w-6xl px-4 pb-16">
+      <div className="container-page pb-16">
         {loading && (
           <div className="flex flex-col items-center justify-center gap-4 py-24">
             <Trophy className="h-12 w-12 animate-bounce text-purple-300" />
@@ -195,10 +196,8 @@ export default function SalonDeLaFama() {
         )}
 
         {!loading && error && (
-          <div className="mx-auto max-w-md py-20 text-center">
-            <p className="mb-4 text-5xl">⚠️</p>
-            <h2 className="mb-2 text-xl font-bold text-stone-700">No se pudo cargar el contenido</h2>
-            <p className="rounded-xl bg-stone-100 px-4 py-3 font-mono text-sm text-stone-500">{error}</p>
+          <div className="py-16">
+            <LoadError title="No se pudo cargar el Salón de la Fama" />
           </div>
         )}
 
@@ -206,7 +205,7 @@ export default function SalonDeLaFama() {
           <div className="py-24 text-center">
             <p className="mb-4 text-5xl">🏅</p>
             <h2 className="mb-2 text-xl font-bold text-stone-600">Aún no hay eventos registrados</h2>
-            <p className="text-sm text-stone-400">El Salón de la Fama se irá completando próximamente.</p>
+            <p className="text-sm text-stone-500">El Salón de la Fama se irá completando próximamente.</p>
           </div>
         )}
 
@@ -238,7 +237,7 @@ export default function SalonDeLaFama() {
 
             {participantesFiltrados.length === 0 && (
               <div className="py-16 text-center">
-                <p className="text-sm text-stone-400">No hay participantes para los filtros seleccionados.</p>
+                <p className="text-sm text-stone-500">No hay participantes para los filtros seleccionados.</p>
               </div>
             )}
           </>

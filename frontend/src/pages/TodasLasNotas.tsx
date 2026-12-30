@@ -6,6 +6,7 @@ import { fetchJson } from '../lib/api';
 import { mediaUrl, timeAgo } from '../lib/format';
 import Skeleton from '../components/ui/Skeleton';
 import EmptyState from '../components/ui/EmptyState';
+import LoadError from '../components/ui/LoadError';
 
 interface Nota {
   id: number;
@@ -35,9 +36,11 @@ export default function TodasLasNotas() {
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     setLoading(true);
+    setError(false);
     Promise.all([
       fetchJson<Nota[]>(`/api/notas/?limite=${PER_PAGE}&offset=${page * PER_PAGE}`),
       fetchJson<{ total: number }>('/api/notas/total'),
@@ -46,7 +49,7 @@ export default function TodasLasNotas() {
         setNotas(Array.isArray(data) ? data : []);
         setTotal(t?.total ?? 0);
       })
-      .catch(() => {})
+      .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, [page]);
 
@@ -76,7 +79,7 @@ export default function TodasLasNotas() {
             </div>
             <h1 className="font-display text-4xl font-semibold tracking-tight text-stone-900 sm:text-5xl">
               Notas{' '}
-              <span className="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 bg-clip-text italic text-transparent">
+              <span className="bg-gradient-to-r from-amber-600 via-orange-600 to-rose-600 bg-clip-text italic text-transparent">
                 de la casa
               </span>
             </h1>
@@ -87,8 +90,8 @@ export default function TodasLasNotas() {
 
           <div className="flex items-center gap-3">
             <div className="rounded-2xl border border-amber-200 bg-white px-5 py-3 text-center shadow-sm">
-              <p className="font-display text-2xl font-semibold text-stone-900">{total}</p>
-              <p className="text-[10px] font-semibold uppercase tracking-label text-stone-400">Notas</p>
+              <p className="font-display text-2xl font-semibold text-stone-900">{error ? '—' : total}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-label text-stone-500">Notas</p>
             </div>
           </div>
         </header>
@@ -106,6 +109,8 @@ export default function TodasLasNotas() {
                 </div>
               ))}
             </div>
+          ) : error ? (
+            <LoadError />
           ) : notas.length === 0 ? (
             <EmptyState
               tone="light"
@@ -118,11 +123,11 @@ export default function TodasLasNotas() {
               {notas.map((n) => (
                 <article
                   key={n.id}
-                  className="mb-5 break-inside-avoid rounded-3xl border border-amber-100 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-200 hover:shadow-md"
+                  className="reveal mb-5 break-inside-avoid rounded-3xl border border-amber-100 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-200 hover:shadow-md"
                 >
                   <Quote className="mb-3 h-5 w-5 text-amber-400" />
                   <div
-                    className="text-[14px] leading-relaxed text-stone-600"
+                    className="break-anywhere text-[14px] leading-relaxed text-stone-600"
                     dangerouslySetInnerHTML={{ __html: purifyNota(n.contenido) }}
                   />
                   <div className="mt-5 flex items-center gap-2.5 border-t border-stone-100 pt-4">
@@ -141,7 +146,7 @@ export default function TodasLasNotas() {
                       <p className="truncate text-[11px] font-semibold text-stone-800">
                         {n.autor_nombre || 'Editor'}
                       </p>
-                      <p className="text-[10px] text-stone-400">{timeAgo(n.created_at)}</p>
+                      <p className="text-[11px] text-stone-500">{timeAgo(n.created_at)}</p>
                     </div>
                   </div>
                 </article>

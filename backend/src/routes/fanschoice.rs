@@ -1,4 +1,5 @@
 use axum::extract::State;
+use axum::http::HeaderMap;
 use axum::routing::get;
 use axum::{Json, Router};
 use chrono::Local;
@@ -6,6 +7,8 @@ use serde_json::{json, Value};
 use sqlx::mysql::MySqlRow;
 use sqlx::Row;
 
+use crate::auth::{require_roles, require_user};
+use crate::error::ApiResult;
 use crate::state::AppState;
 
 const CATEGORIAS: &[(i32, &str, &[&str])] = &[
@@ -120,18 +123,25 @@ fn col_i64(row: &MySqlRow, name: &str) -> Option<i64> {
         .or_else(|| row.try_get::<u32, _>(name).ok().map(|v| v as i64))
 }
 
-async fn obtener_resultados(State(state): State<AppState>) -> Json<Value> {
+/// Resultados retirados del sitio público: solo administradores.
+async fn obtener_resultados(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> ApiResult<Json<Value>> {
+    let user = require_user(&state, &headers).await?;
+    require_roles(&user, &["admin"])?;
+
     let cutoff = state.config.fc_fecha_corte.clone();
     let generated_at = now_iso();
 
     let Some(pool) = &state.mysql else {
-        return Json(json!({
+        return Ok(Json(json!({
             "error": "Base de datos de Fans Choice no configurada",
             "categories": [],
             "cutoff_date": cutoff,
             "total_records": 0,
             "generated_at": generated_at,
-        }));
+        })));
     };
 
     let rows = sqlx::query(
@@ -153,13 +163,13 @@ async fn obtener_resultados(State(state): State<AppState>) -> Json<Value> {
         Ok(rows) => rows,
         Err(err) => {
             tracing::error!(error = %err, "Error consultando resultados de Fans Choice");
-            return Json(json!({
+            return Ok(Json(json!({
                 "error": err.to_string(),
                 "categories": [],
                 "cutoff_date": cutoff,
                 "total_records": 0,
                 "generated_at": generated_at,
-            }));
+            })));
         }
     };
 
@@ -228,10 +238,10 @@ async fn obtener_resultados(State(state): State<AppState>) -> Json<Value> {
         })
         .collect();
 
-    Json(json!({
+    Ok(Json(json!({
         "categories": categories,
         "cutoff_date": cutoff,
         "total_records": rows.len(),
         "generated_at": generated_at,
-    }))
+    })))
 }

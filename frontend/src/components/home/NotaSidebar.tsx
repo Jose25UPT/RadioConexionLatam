@@ -29,11 +29,12 @@ function purifyNota(html: string): string {
 export default function NotaSidebar() {
   const [notas, setNotas] = useState<Nota[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
-    fetchJson<Nota[]>('/api/notas/?limite=5')
+    fetchJson<Nota[]>('/api/notas/?limite=3')
       .then((data) => setNotas(Array.isArray(data) ? data : []))
-      .catch(() => {})
+      .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, []);
 
@@ -46,12 +47,12 @@ export default function NotaSidebar() {
           </span>
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-label text-stone-700">Notas</p>
-            <p className="text-[10px] text-stone-400">De nuestra redacción</p>
+            <p className="text-[11px] text-stone-500">De nuestra redacción</p>
           </div>
         </div>
         <Link
           to="/notas"
-          className="group inline-flex items-center gap-1 text-[11px] font-medium text-stone-400 transition-colors hover:text-fuchsia-700"
+          className="group inline-flex items-center gap-1 text-[11px] font-medium text-stone-500 transition-colors hover:text-fuchsia-700"
         >
           Ver todas
           <ArrowRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5" />
@@ -70,8 +71,8 @@ export default function NotaSidebar() {
           : null}
 
         {!loading && notas.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-stone-200 px-4 py-10 text-center text-xs text-stone-400">
-            Aún no hay notas publicadas.
+          <div className="rounded-2xl border border-dashed border-stone-200 px-4 py-10 text-center text-xs text-stone-500">
+            {error ? 'No pudimos cargar las notas.' : 'Aún no hay notas publicadas.'}
           </div>
         ) : null}
 
@@ -81,7 +82,7 @@ export default function NotaSidebar() {
             className="group relative rounded-2xl border border-stone-100 bg-white/70 p-4 transition-all duration-300 hover:border-amber-200 hover:bg-amber-50/50 hover:shadow-[0_14px_30px_-24px_rgba(146,64,14,0.5)]"
           >
             <div
-              className="line-clamp-4 text-[12.5px] leading-relaxed text-stone-600 transition-colors group-hover:text-stone-800"
+              className="break-anywhere line-clamp-4 text-[12.5px] leading-relaxed text-stone-600 transition-colors group-hover:text-stone-800"
               dangerouslySetInnerHTML={{ __html: purifyNota(n.contenido) }}
             />
             <div className="mt-3 flex items-center gap-2 border-t border-stone-100 pt-3">
@@ -96,10 +97,10 @@ export default function NotaSidebar() {
                   <User className="h-2.5 w-2.5 text-white" />
                 </span>
               )}
-              <span className="min-w-0 flex-1 truncate text-[10px] text-stone-500">
+              <span className="min-w-0 flex-1 truncate text-[11px] text-stone-500">
                 {n.autor_nombre || 'Editor'}
               </span>
-              <span className="shrink-0 text-[10px] text-stone-400">{timeAgo(n.created_at)}</span>
+              <span className="shrink-0 text-[11px] text-stone-500">{timeAgo(n.created_at)}</span>
             </div>
           </article>
         ))}

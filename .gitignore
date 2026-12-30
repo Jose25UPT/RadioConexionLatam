@@ -43,6 +43,7 @@ radio_miguel1/
 
 # ─── PHP / Composer ──────────────────────────────────────────────────────────
 fans-choice/vendor/
+fans-choice/logs/*.log
 
 # ─── Sistema operativo / editor ──────────────────────────────────────────────
 .DS_Store

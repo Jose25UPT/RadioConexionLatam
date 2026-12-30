@@ -163,7 +163,7 @@ mod tests {
     use std::path::PathBuf;
 
     #[tokio::test]
-    async fn construye_router_sin_panics() {
+    async fn construye_router_y_protege_datos_internos() {
         let pg = PgPoolOptions::new()
             .connect_lazy("postgres://user:pass@127.0.0.1:5432/radio")
             .expect("pg lazy");
@@ -194,6 +194,23 @@ mod tests {
             mysql: Some(mysql),
             config: Arc::new(config.clone()),
         };
-        let _app = build_app(state, &config);
+        let app = build_app(state, &config);
+
+        // Ni los resultados de Fans Choice ni el historial deben ser públicos.
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        for path in ["/api/fanschoice/resultados", "/api/noticias/1/historial"] {
+            let mut conn = tokio::net::TcpStream::connect(addr).await.unwrap();
+            let req = format!("GET {path} HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n");
+            tokio::io::AsyncWriteExt::write_all(&mut conn, req.as_bytes())
+                .await
+                .unwrap();
+            let mut res = String::new();
+            tokio::io::AsyncReadExt::read_to_string(&mut conn, &mut res)
+                .await
+                .unwrap();
+            assert!(res.starts_with("HTTP/1.1 401"), "{path}: {res}");
+        }
     }
 }

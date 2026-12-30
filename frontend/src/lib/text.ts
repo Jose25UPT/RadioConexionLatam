@@ -6,3 +6,8 @@ export function truncateWords(text: string | undefined | null, maxWords = 50): s
   if (words.length <= maxWords) return plain;
   return words.slice(0, maxWords).join(' ') + '…';
 }
+
+/** Indica si el cuerpo de una noticia incluye un video incrustado. */
+export function hasVideo(html?: string | null): boolean {
+  return /<(oembed|iframe|video)\b/i.test(html || '');
+}

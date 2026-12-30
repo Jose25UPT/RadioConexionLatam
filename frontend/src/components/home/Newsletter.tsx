@@ -80,7 +80,7 @@ export default function Newsletter() {
 
           <div className="relative grid gap-10 p-8 sm:p-12 lg:grid-cols-[1.25fr_0.75fr] lg:items-center">
             <div>
-              <p className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-fuchsia-200">
+              <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-fuchsia-200">
                 <Mail className="h-3.5 w-3.5" /> Boletín
               </p>
               <h2 className="mt-4 font-display text-3xl font-bold leading-[1.08] tracking-tight text-white sm:text-4xl lg:text-[42px]">
@@ -91,9 +91,9 @@ export default function Newsletter() {
               </p>
 
               {sent ? (
-                <div className="mt-7 inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/10 px-5 py-3 text-sm text-white">
-                  <Check className="h-4 w-4 text-gold-300" />
-                  Listo. Tu correo quedó registrado.
+                <div role="status" className="mt-7 inline-flex items-center gap-2.5 rounded-3xl border border-white/15 bg-white/10 px-5 py-3 text-sm text-white">
+                  <Check className="h-4 w-4 shrink-0 text-gold-300" />
+                  El boletín aún no está activo. Tu correo quedó guardado solo en este navegador.
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="mt-7 flex flex-col gap-2.5 sm:flex-row">
@@ -118,7 +118,7 @@ export default function Newsletter() {
               )}
 
               {!sent ? (
-                <ul className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35">
+                <ul className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55">
                   {['1 correo por semana', 'Sin spam', 'Baja cuando quieras'].map((item) => (
                     <li key={item} className="inline-flex items-center gap-1.5">
                       <Check className="h-3 w-3 text-fuchsia-300/80" />
