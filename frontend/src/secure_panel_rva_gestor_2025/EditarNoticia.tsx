@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import ModernEditor from '../components/ModernEditor';
 import { PANEL_BASE } from './secureRoute';
 import { API_BASE, fetchJson } from '../lib/api';
+import { dialogo } from '../components/ui/Dialogo';
 
 const EditarNoticia: React.FC = () => {
 	const { id } = useParams<{ id: string }>();
@@ -109,8 +110,8 @@ const EditarNoticia: React.FC = () => {
 			setGuardando(true);
 			const payload = { ...formulario, tiempo_lectura: tiempoLecturaEstimado };
 			await fetchJson(`/api/noticias/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-			alert('✅ Noticia actualizada con éxito');
 			guardadoExitosoRef.current = true;
+			await dialogo({ tipo: 'exito', titulo: 'Noticia actualizada' });
 			navigate(PANEL_BASE);
 		} catch (err: any) {
 			setErrorMsg('Error al guardar: ' + (err?.message || ''));

@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ChevronRight, AlertTriangle } from 'lucide-react';
 import { PANEL_BASE } from './secureRoute';
 import { API_BASE } from '../lib/api';
+import { dialogo } from '../components/ui/Dialogo';
 
 const EliminarNoticia: React.FC = () => {
 	const { id } = useParams<{ id: string }>();
@@ -15,11 +16,11 @@ const EliminarNoticia: React.FC = () => {
 			if (token) headers['Authorization'] = `Bearer ${token}`;
 			const res = await fetch(`${API_BASE}/api/noticias/${id}`, { method: 'DELETE', headers });
 			if (!res.ok) throw new Error(await res.text());
-			alert('🗑 Noticia eliminada correctamente');
+			await dialogo({ tipo: 'exito', titulo: 'Noticia eliminada' });
 			navigate(PANEL_BASE);
 		} catch (e: any) {
 			console.error('Error eliminando noticia', e);
-			alert('❌ No se pudo eliminar la noticia: ' + (e?.message || ''));
+			dialogo({ tipo: 'error', titulo: 'No se pudo eliminar la noticia', mensaje: e?.message });
 		}
 	};
 

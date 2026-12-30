@@ -3,6 +3,7 @@ import { Trash2, Plus, Pencil, Check, LogOut, FileText } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
 import { PANEL_BASE } from './secureRoute';
 import { fetchJson } from '../lib/api';
+import { dialogo } from '../components/ui/Dialogo';
 import DOMPurify from 'dompurify';
 
 const MAX_CHARS = 500;
@@ -228,7 +229,7 @@ export default function GestorNotas() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm('¿Eliminar esta nota?')) return;
+    if (!(await dialogo({ tipo: 'eliminar', titulo: '¿Eliminar esta nota?', mensaje: 'Esta acción no se puede deshacer.' }))) return;
     try {
       await fetchJson(`/api/notas/${id}`, { method: 'DELETE' });
       showMsg(true, 'Nota eliminada');

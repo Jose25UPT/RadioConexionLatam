@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { PANEL_BASE } from './secureRoute';
 import { getToken } from './auth';
 import { fetchJson, API_BASE } from '../lib/api';
+import { dialogo } from '../components/ui/Dialogo';
 
 interface Noticia {
   id: number;
@@ -62,20 +63,22 @@ const PanelAdministrador: React.FC = () => {
       const data = await fetchJson(`/api/noticias/${noticiaId}/historial`);
       setHistoryItems(data);
     } catch (e: any) {
-      alert('Error al obtener historial: ' + (e?.message || e));
       setHistoryOpen(false);
+      dialogo({ tipo: 'error', titulo: 'No se pudo abrir el historial', mensaje: e?.message });
     } finally {
       setHistoryLoading(false);
     }
   };
 
   const eliminarNoticia = async (id: number) => {
-    if (!window.confirm('¿Eliminar esta noticia? Esta acción no se puede deshacer.')) return;
+    const titulo = noticias.find(n => n.id === id)?.titulo;
+    if (!(await dialogo({ tipo: 'eliminar', titulo: '¿Eliminar esta noticia?', mensaje: `Se borrará «${titulo}». Esta acción no se puede deshacer.` }))) return;
     try {
       await fetchJson(`/api/noticias/${id}`, { method: 'DELETE' });
       setNoticias(prev => prev.filter(n => n.id !== id));
+      dialogo({ tipo: 'exito', titulo: 'Noticia eliminada' });
     } catch (e: any) {
-      alert('Error al eliminar: ' + (e?.message || ''));
+      dialogo({ tipo: 'error', titulo: 'No se pudo eliminar la noticia', mensaje: e?.message });
     }
   };
 

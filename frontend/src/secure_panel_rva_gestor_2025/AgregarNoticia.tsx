@@ -4,6 +4,7 @@ import ModernEditor from '../components/ModernEditor';
 import { NoticiaCrear } from '../types/Noticia';
 import { PANEL_BASE } from './secureRoute';
 import { API_BASE, fetchJson } from '../lib/api';
+import { dialogo } from '../components/ui/Dialogo';
 
 const AgregarNoticia: React.FC = () => {
 	const navigate = useNavigate();
@@ -93,8 +94,8 @@ const AgregarNoticia: React.FC = () => {
 				setGuardando(true);
 				const payload = { ...formulario, tiempo_lectura: tiempoLecturaEstimado };
 				await fetchJson('/api/noticias/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-				alert('✅ Noticia guardada con éxito');
 				guardadoExitosoRef.current = true;
+				await dialogo({ tipo: 'exito', titulo: 'Noticia guardada' });
 				navigate(PANEL_BASE);
 			} catch (err: any) {
 			setErrorMsg('Error al guardar: ' + (err?.message || ''));
